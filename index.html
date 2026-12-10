@@ -662,14 +662,59 @@
     let selAdCat = 'all';
     let selAppCat = 'all';
 
-    function saveDB() {
-        try {
-            localStorage.setItem('souqna_final_v7', JSON.stringify(db));
-        } catch (e) {
-            alert("⚠️ حجم الفيديو أو الصور كبير جداً على ذاكرة المتصفح. يفضل استخدام رابط فيديو مباشر.");
-        }
-        renderAll();
+const SB_URL = "https:/eujqtddlaxmqjidfssmm.supabase.co";
+
+const SB_KEY = "sb_publishable_C7cZD8JKU4XrC46v32HFmQ_F_iHfKu8";
+
+async function saveDB() {
+    try {
+        localStorage.setItem('souqna_final_db', JSON.stringify(db));
+    } catch (e) {}
+    renderAll();
+    try {
+        await fetch(`${SB_URL}/rest/v1/site_data?id=eq.1`, {
+            method: 'PATCH',
+            headers: {
+                'apikey': SB_KEY,
+                'Authorization': `Bearer ${SB_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ content: db })
+        });
+    } catch (err) {
+        console.error('خطأ في الحفظ السحابي:', err);
     }
+}
+
+async function loadCloudDB() {
+    try {
+        const res = await fetch(`${SB_URL}/rest/v1/site_data?id=eq.1&select=content`, {
+            headers: {
+                'apikey': SB_KEY,
+                'Authorization': `Bearer ${SB_KEY}`
+            }
+        });
+        const rows = await res.json();
+        if (rows && rows.length > 0 && rows[0].content && Object.keys(rows[0].content).length > 0) {
+            const cloud = rows[0].content;
+            db = Object.assign({}, DEFAULT_DB, cloud);
+            db.settings = Object.assign({}, DEFAULT_DB.settings, cloud.settings || {});
+            db.settings.texts = Object.assign({}, DEFAULT_DB.settings.texts, (cloud.settings && cloud.settings.texts) || {});
+            db.adCats = cloud.adCats || DEFAULT_DB.adCats;
+            db.appCats = cloud.appCats || DEFAULT_DB.appCats;
+            db.ads = cloud.ads || [];
+            db.pendingAds = cloud.pendingAds || [];
+            db.apps = cloud.apps || [];
+            db.pages = cloud.pages || [];
+            db.customTexts = cloud.customTexts || [];
+            renderAll();
+        }
+    } catch (err) {
+        console.error('خطأ في جلب البيانات:', err);
+    }
+}
+
 
     // الدخول السري للإدارة (5 ضغطات على الشعار أو #admin)
     let tapCount = 0, tapTimer;
@@ -1347,6 +1392,6 @@
     }
 
     renderAll();
-</script>
+</script>loadCloudDB();
 </body>
 </html>
