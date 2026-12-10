@@ -289,7 +289,20 @@
         .category-tile img { width:58px; height:58px; object-fit:cover; border-radius:12px; }
         .category-emoji { font-size:2.4rem; line-height:1.2; }
         .category-count { color:#64748b; background:#f1f5f9; border-radius:20px; padding:2px 10px; font-size:.8rem; }
-        .video-frame { width:100%; height:200px; border:0; background:#0f172a; object-fit:contain; }
+        .video-frame { width:100%; height:220px; border:0; background:#0f172a; object-fit:contain; border-radius:12px; }
+        .content-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:10px 0 16px; }
+        .app-card-visual { min-height:145px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; background:linear-gradient(135deg,#eff6ff,#dbeafe); color:#1d4ed8; }
+        .app-card-icon { font-size:3.2rem; }
+        .download-action { background:linear-gradient(135deg,#16a34a,#059669); color:#fff!important; border:0!important; box-shadow:0 5px 14px rgba(5,150,105,.2); }
+        .video-card-player { padding:10px 10px 0; background:#0f172a; }
+        .video-card-player .video-frame { display:block; }
+        .download-app-panel { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; background:linear-gradient(120deg,#172554,#2563eb); color:#fff; padding:22px; border-radius:18px; margin:26px 0; box-shadow:0 10px 25px rgba(37,99,235,.15); }
+        .download-app-panel p { color:#dbeafe; margin-top:4px; }
+        .download-app-panel .btn { background:#fff; color:#1d4ed8; border:0; }
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:12px 0 18px; }
+        .stat-card { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; }
+        .stat-card strong { display:block; font-size:1.55rem; color:var(--accent); }
+        .stat-card span { font-size:.82rem; color:#64748b; }
         .category-edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
         @media(max-width:600px) { .category-edit-grid { grid-template-columns:1fr; } .categories-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     </style>
@@ -354,7 +367,14 @@
         <div class="categories-heading"><div class="section-title">🗂️ تصفح حسب الأقسام</div><button class="btn btn-outline" style="color:#1e293b;border-color:#cbd5e1" onclick="clearCategoryFilter()">عرض الكل</button></div>
         <div id="categoriesGrid" class="categories-grid"></div>
     </section>
+    <div class="content-heading"><div class="section-title" id="itemsHeading">📢 أحدث الإعلانات والعروض</div><span id="itemsResultCount" style="color:#64748b;font-size:.88rem"></span></div>
     <div id="itemsGrid" class="grid"></div>
+
+    <section class="download-app-panel" id="downloadAppSection">
+        <div><h3>📲 حمّل تطبيق سوقنا</h3><p id="downloadAppDescription">تابع الإعلانات والبرامج والألعاب من تطبيق سوقنا.</p></div>
+        <a id="downloadAppButton" class="btn" href="#" target="_blank" rel="noopener" onclick="logAnalyticsEvent('download','souqna-app')" style="display:none">⬇️ تحميل التطبيق</a>
+        <span id="downloadAppEmpty" style="color:#dbeafe;font-size:.9rem">سيتم توفير رابط التطبيق قريباً</span>
+    </section>
 
     <!-- قسم التعليقات والتواصل مع الإدارة -->
     <div class="info-section" id="commentsSection">
@@ -461,7 +481,7 @@
             <button class="admin-tab" onclick="switchAdminTab('panelDirectPost', this)">✍️ نشر مباشر</button>
             <button class="admin-tab" onclick="switchAdminTab('panelComments', this)">💬 التعليقات (<span id="commentsCount">0</span>)</button>
             <button class="admin-tab" onclick="switchAdminTab('panelCategories', this)">📂 الأقسام</button>
-            <button class="admin-tab" onclick="switchAdminTab('panelSettings', this)">🛠️ الإعدادات والباركود</button>
+            <button class="admin-tab" onclick="switchAdminTab('panelSettings', this)">🛠️ الإعدادات والإحصائيات</button>
         </div>
 
         <!-- 1. الطلبات المعلقة -->
@@ -511,8 +531,9 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>رقم الواتساب أو رابط التحميل المباشر *</label>
-                <input type="text" id="adminPostLink" placeholder="رقم واتساب للإعلانات أو رابط https:// للبرامج">
+                <label>رابط التحميل أو رابط YouTube أو رقم واتساب *</label>
+                <input type="url" id="adminPostLink" placeholder="https://... رابط التنزيل أو الفيديو">
+                <small style="color:#64748b">للبرامج: رابط تنزيل مباشر أو صفحة تنزيل. للفيديو: رابط YouTube وسيظهر المشغل داخل الموقع.</small>
             </div>
             <div class="form-group">
                 <label>صورة العرض / البرنامج</label>
@@ -570,6 +591,25 @@
                 <label>📷 رفع صورة باركود (QR Code) للدفع أو التواصل</label>
                 <input type="file" id="setQrFile" accept="image/*">
             </div>
+            <div class="form-group">
+                <label>📲 رابط تحميل تطبيق سوقنا (للزوار)</label>
+                <input type="url" id="setAppDownloadUrl" placeholder="https://... رابط التطبيق أو APK">
+            </div>
+            <div class="form-group">
+                <label>وصف زر تحميل التطبيق</label>
+                <input type="text" id="setAppDownloadText" placeholder="حمّل تطبيق سوقنا واستمتع بالمميزات">
+            </div>
+            <h4 style="margin:18px 0 8px">📊 إحصائيات المنصة</h4>
+            <div class="stats-grid">
+                <div class="stat-card"><strong id="statTodayVisitors">—</strong><span>زوار اليوم</span></div>
+                <div class="stat-card"><strong id="statTotalVisitors">—</strong><span>إجمالي الزيارات المسجلة</span></div>
+                <div class="stat-card"><strong id="statTodayDownloads">—</strong><span>ضغطات التحميل اليوم</span></div>
+                <div class="stat-card"><strong id="statTotalDownloads">—</strong><span>إجمالي ضغطات تحميل البرامج</span></div>
+                <div class="stat-card"><strong id="statTodayAppDownloads">—</strong><span>ضغطات تحميل تطبيق سوقنا اليوم</span></div>
+                <div class="stat-card"><strong id="statTotalAppDownloads">—</strong><span>إجمالي ضغطات تحميل تطبيق سوقنا</span></div>
+            </div>
+            <p style="font-size:.82rem;color:#64748b;margin-bottom:12px">تُحسب الزيارة مرة واحدة لكل متصفح في اليوم. التنزيلات هنا تعني الضغط على زر التحميل، ولا تثبت اكتمال تثبيت التطبيق.</p>
+            <button type="button" class="btn btn-outline" onclick="refreshAnalyticsStats()" style="margin-bottom:14px">🔄 تحديث الإحصائيات</button>
             <div class="form-group" style="display:flex; align-items:center; gap:8px;">
                 <input type="checkbox" id="setRequireApproval" style="width:auto;">
                 <label style="margin:0;">طلب موافقة الإدارة قبل نشر أي إعلان من الزوار</label>
@@ -598,7 +638,9 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
         paymentLink: '',
         qrImage: '',
         requireApproval: true,
-        visitors: 1240
+        visitors: 1240,
+        appDownloadUrl: '',
+        appDownloadText: 'تابع سوقنا من هاتفك أينما كنت'
     },
     categories: ['عقارات', 'سيارات', 'موبايلات وإلكترونيات', 'أثاث ومنزل', 'وظائف وخدمات', 'برامج كمبيوتر', 'ألعاب وتطبيقات'],
     categoryMeta: {},
@@ -622,6 +664,13 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
     comments: []
 };
 
+appData.settings = appData.settings || {};
+appData.settings.appDownloadUrl = appData.settings.appDownloadUrl || '';
+appData.settings.appDownloadText = appData.settings.appDownloadText || 'تابع سوقنا من هاتفك أينما كنت';
+appData.categoryMeta = appData.categoryMeta || {};
+appData.items = appData.items || [];
+appData.comments = appData.comments || [];
+
 function saveLocal() {
     if (!appData.categoryMeta) appData.categoryMeta = {};
     localStorage.setItem('souqna_data', JSON.stringify(appData));
@@ -641,6 +690,52 @@ async function syncToCloud() {
     }
 }
 
+// إحصائيات موثوقة نسبياً عبر جدول مستقل في Supabase
+function getLocalDay() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getVisitorKey() {
+    let key = localStorage.getItem('souqna_visitor_key');
+    if (!key) {
+        key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        localStorage.setItem('souqna_visitor_key', key);
+    }
+    return key;
+}
+async function logAnalyticsEvent(eventType, itemId = '') {
+    try {
+        const payload = { event_type: eventType, visitor_key: eventType === 'visit' ? getVisitorKey() : null, visit_day: getLocalDay(), item_id: String(itemId || '') };
+        if (eventType === 'visit') {
+            const { error } = await supabaseClient.from('souqna_analytics').insert(payload);
+            if (error && error.code !== '23505') throw error; // الزيارة الثانية من نفس المتصفح في اليوم لا تُكرر
+        } else {
+            const { error } = await supabaseClient.from('souqna_analytics').insert(payload);
+            if (error) throw error;
+        }
+        refreshAnalyticsStats();
+    } catch (e) {
+        console.warn('تعذر تسجيل الإحصائية. تأكد من إعداد جدول souqna_analytics.', e);
+    }
+}
+async function refreshAnalyticsStats() {
+    const ids = ['statTodayVisitors','statTotalVisitors','statTodayDownloads','statTotalDownloads','statTodayAppDownloads','statTotalAppDownloads'];
+    if (!window.supabase || !supabaseClient) return;
+    try {
+        const { data, error } = await supabaseClient.rpc('souqna_get_analytics', { p_today: getLocalDay() });
+        if (error) throw error;
+        const stats = Array.isArray(data) ? (data[0] || {}) : (data || {});
+        document.getElementById(ids[0]).textContent = Number(stats.today_visitors || 0).toLocaleString('ar');
+        document.getElementById(ids[1]).textContent = Number(stats.total_visitors || 0).toLocaleString('ar');
+        document.getElementById(ids[2]).textContent = Number(stats.today_downloads || 0).toLocaleString('ar');
+        document.getElementById(ids[3]).textContent = Number(stats.total_downloads || 0).toLocaleString('ar');
+        document.getElementById(ids[4]).textContent = Number(stats.today_app_downloads || 0).toLocaleString('ar');
+        document.getElementById(ids[5]).textContent = Number(stats.total_app_downloads || 0).toLocaleString('ar');
+    } catch (e) {
+        ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+    }
+}
+
 async function loadFromCloud() {
     const statusEl = document.getElementById('cloudStatus');
     try {
@@ -648,17 +743,17 @@ async function loadFromCloud() {
         if (data && data.payload) {
             appData = data.payload;
         }
-        appData.settings.visitors = (appData.settings.visitors || 1240) + 1;
         await supabaseClient.from('souqna_store').upsert({ id: 1, payload: appData });
         localStorage.setItem('souqna_data', JSON.stringify(appData));
         statusEl.innerHTML = '☁️ متصل بالسحابة';
         statusEl.style.color = '#059669';
     } catch (e) {
-        appData.settings.visitors = (appData.settings.visitors || 1240) + 1;
         localStorage.setItem('souqna_data', JSON.stringify(appData));
         statusEl.innerHTML = '🟢 جاهز للعمل';
     }
+    if (!appData.settings) appData.settings = {};
     if (!appData.categoryMeta) appData.categoryMeta = {};
+    logAnalyticsEvent('visit');
     applySettingsToUI();
     renderItems();
     renderComments();
@@ -673,6 +768,11 @@ function applySettingsToUI() {
     document.getElementById('siteTitleDisplay').textContent = s.siteName;
     document.getElementById('footerSiteName').textContent = s.siteName;
     document.getElementById('aboutTextDisplay').textContent = s.aboutText;
+    const appDlBtn = document.getElementById('downloadAppButton');
+    const appDlEmpty = document.getElementById('downloadAppEmpty');
+    document.getElementById('downloadAppDescription').textContent = s.appDownloadText || 'تابع الإعلانات والبرامج والألعاب من تطبيق سوقنا.';
+    if (s.appDownloadUrl && safeHttpUrl(s.appDownloadUrl)) { appDlBtn.href = safeHttpUrl(s.appDownloadUrl); appDlBtn.style.display = 'inline-flex'; appDlEmpty.style.display = 'none'; }
+    else { appDlBtn.style.display = 'none'; appDlEmpty.style.display = 'inline'; }
     document.getElementById('visitorCountDisplay').textContent = (s.visitors || 1240).toLocaleString();
 
     const banner = document.getElementById('topBanner');
@@ -715,62 +815,73 @@ function renderItems() {
     const city = document.getElementById('cityFilter').value;
     const cat = document.getElementById('categoryFilter').value;
     const status = document.getElementById('statusFilter').value;
+    const headings = {ads:'📢 أحدث الإعلانات والعروض', apps:'📱 البرامج والألعاب', video:'🎬 الفيديوهات والمقاطع', all:'🗂️ كل محتويات القسم'};
+    const selectedMeta = cat ? ((appData.categoryMeta || {})[cat] || {}) : {};
+    document.getElementById('itemsHeading').textContent = cat ? `${selectedMeta.emoji || '📂'} محتويات قسم: ${cat}` : headings[currentMainTab];
 
     let filtered = appData.items.filter(item => {
         if (!item.approved) return false;
-        if (currentMainTab === 'ads' && item.type === 'app') return false;
+        if (currentMainTab === 'ads' && item.type !== 'ad') return false;
         if (currentMainTab === 'apps' && item.type !== 'app') return false;
         if (currentMainTab === 'video' && item.type !== 'video') return false;
         if (city && item.city !== city && item.city !== 'كل المحافظات') return false;
         if (cat && item.category !== cat) return false;
         if (status && (item.status || 'available') !== status) return false;
-        if (search && !item.title.toLowerCase().includes(search) && !(item.desc || '').toLowerCase().includes(search)) return false;
+        if (search && !(item.title || '').toLowerCase().includes(search) && !(item.desc || '').toLowerCase().includes(search)) return false;
         return true;
     });
-
-    filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
+    filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || Number(b.id) - Number(a.id));
+    document.getElementById('itemsResultCount').textContent = `${filtered.length} عنصر`;
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:#64748b;">لا توجد عناصر مطابقة للبحث حالياً.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:42px 15px;color:#64748b;background:#fff;border:1px dashed #cbd5e1;border-radius:16px"><div style="font-size:2.5rem;margin-bottom:8px">${cat ? '📂' : currentMainTab === 'apps' ? '📲' : currentMainTab === 'video' ? '🎬' : '🔎'}</div><strong>${cat ? 'هذا القسم فارغ حالياً' : 'لا توجد عناصر مطابقة حالياً'}</strong><p style="margin-top:5px;font-size:.9rem">ستظهر المحتويات هنا عندما تنشرها الإدارة.</p></div>`;
         return;
     }
 
     grid.innerHTML = filtered.map(item => {
         const isSold = item.status === 'sold';
-        const imgHtml = item.type === 'video' ? videoMarkup(item.phone || '') : (item.image
-            ? `<img src="${item.image}" alt="${escapeHtml(item.title)}">`
-            : `<span>${item.type === 'app' ? '📱 برنامج / تطبيق' : '🛒 عرض سوقنا'}</span>`);
-
-        const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
-        const actionBtn = item.type === 'video'
-            ? `<a href="${escapeHtml(item.phone || '#')}" target="_blank" rel="noopener" class="btn btn-primary">▶️ مشاهدة الفيديو</a>`
-            : item.type === 'app'
-                ? `<a href="${escapeHtml(item.phone || '#')}" target="_blank" rel="noopener" class="btn btn-primary">⬇️ تحميل البرنامج</a>`
-                : `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك في سوقنا: ' + item.title)}" target="_blank" class="btn btn-success">💬 واتساب</a>`;
-
-        return `
-        <div class="card ${item.pinned ? 'pinned' : ''}">
-            <div class="card-img-wrap">
-                <span class="badge-status ${isSold ? 'status-sold' : 'status-available'}">${isSold ? '❌ مباع' : '✅ متاح'}</span>
-                ${item.pinned ? '<span class="badge-pin">⭐ مميز</span>' : ''}
-                ${imgHtml}
-            </div>
-            <div class="card-body">
-                ${item.isAdmin ? '<span class="badge-admin">⭐ إدارة سوقنا</span>' : ''}
-                <div class="card-meta">
-                    <span>📂 ${item.category}</span>
-                    <span>📍 ${item.city}</span>
-                </div>
-                <div class="card-title">${item.title}</div>
-                <div class="card-price">${item.price}</div>
-                <div class="card-desc">${item.desc || ''}</div>
-                <div class="card-footer">
-                    ${isSold ? '<button class="btn btn-danger" disabled>تم البيع</button>' : actionBtn}
-                    <button class="btn btn-outline" style="color:#0f172a; border-color:#cbd5e1; max-width:50px;" onclick="shareItem('${item.title.replace(/'/g, "\'")}', '${item.price.replace(/'/g, "\'")}')" title="مشاركة">🔗</button>
-                </div>
-            </div>
-        </div>`;
+        const title = escapeHtml(item.title || '');
+        const category = escapeHtml(item.category || '');
+        const cityName = escapeHtml(item.city || '');
+        const price = escapeHtml(item.price || '');
+        const desc = escapeHtml(item.desc || '');
+        const link = safeHttpUrl(item.phone || '');
+        let visual = '';
+        let actionBtn = '';
+        if (item.type === 'video') {
+            visual = `<div class="video-card-player">${videoMarkup(item.phone || '')}</div>`;
+            actionBtn = link ? `<a href="${link}" target="_blank" rel="noopener" class="btn btn-primary">▶️ فتح الفيديو</a>` : '<span class="btn btn-outline">رابط الفيديو غير متوفر</span>';
+        } else if (item.type === 'app') {
+            visual = item.image ? `<div class="card-img-wrap"><img src="${item.image}" alt="${title}"><span class="badge-pin">📱 تطبيق / لعبة</span></div>` : `<div class="card-img-wrap app-card-visual"><span class="app-card-icon">${escapeHtml(item.icon || '📲')}</span><strong>برنامج أو لعبة</strong></div>`;
+            actionBtn = link ? `<button class="btn download-action" onclick="openDownload('${String(item.id).replace(/'/g,'')}', '${link.replace(/'/g,'%27')}')">⬇️ تنزيل الآن</button>` : '<span class="btn btn-outline">رابط التنزيل غير متوفر</span>';
+        } else {
+            visual = `<div class="card-img-wrap">${item.image ? `<img src="${item.image}" alt="${title}">` : '<span>🛒 عرض سوقنا</span>'}</div>`;
+            const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
+            actionBtn = cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك في سوقنا: ' + (item.title || ''))}" target="_blank" rel="noopener" class="btn btn-success">💬 واتساب</a>` : '<span class="btn btn-outline">التواصل غير متوفر</span>';
+        }
+        const statusBadge = item.type === 'ad' ? `<span class="badge-status ${isSold ? 'status-sold' : 'status-available'}">${isSold ? '❌ مباع' : '✅ متاح'}</span>` : '';
+        return `<div class="card ${item.pinned ? 'pinned' : ''}">
+            ${visual.includes('video-card-player') ? visual : `<div class="card-img-wrap">${statusBadge}${item.pinned && item.type !== 'app' ? '<span class="badge-pin">⭐ مميز</span>' : ''}${visual.replace(/^<div class="card-img-wrap">|<\/div>$/g,'')}</div>`}
+            <div class="card-body">${item.isAdmin ? '<span class="badge-admin">⭐ إدارة سوقنا</span>' : ''}
+                <div class="card-meta"><span>📂 ${category}</span><span>${item.type === 'ad' ? '📍 ' + cityName : item.type === 'app' ? '📦 تنزيل رقمي' : '▶️ فيديو'}</span></div>
+                <div class="card-title">${title}</div>
+                <div class="card-price">${price || (item.type === 'app' ? 'مجاني' : item.type === 'video' ? 'مشاهدة مجانية' : '')}</div>
+                <div class="card-desc">${desc}</div>
+                <div class="card-footer">${isSold ? '<button class="btn btn-danger" disabled>تم البيع</button>' : actionBtn}
+                <button class="btn btn-outline" style="color:#0f172a;border-color:#cbd5e1;max-width:50px" onclick="shareItem('${title.replace(/'/g,"\\'")}', '${price.replace(/'/g,"\\'")}')" title="مشاركة">🔗</button></div>
+            </div></div>`;
     }).join('');
+}
+
+function safeHttpUrl(value) {
+    try { const u = new URL(String(value || ''), window.location.href); return /^https?:$/.test(u.protocol) ? escapeHtml(u.href) : ''; }
+    catch (_) { return ''; }
+}
+function openDownload(itemId, url) {
+    const safe = safeHttpUrl(url);
+    if (!safe) { alert('رابط التنزيل غير صالح.'); return; }
+    window.open(safe, '_blank', 'noopener');
+    logAnalyticsEvent('download', String(itemId || ''));
 }
 
 function shareItem(title, price) {
@@ -882,6 +993,9 @@ function openAdminPanel() {
     document.getElementById('setPaymentText').value = s.paymentText || '';
     document.getElementById('setPaymentLink').value = s.paymentLink || '';
     document.getElementById('setRequireApproval').checked = s.requireApproval;
+    document.getElementById('setAppDownloadUrl').value = s.appDownloadUrl || '';
+    document.getElementById('setAppDownloadText').value = s.appDownloadText || '';
+    refreshAnalyticsStats();
 
     refreshAdminLists();
     openModal('adminModal');
@@ -1081,7 +1195,7 @@ function renderCategories() {
         const meta = (appData.categoryMeta || {})[cat] || {};
         const count = appData.items.filter(i => i.approved && i.category === cat).length;
         const visual = meta.image ? `<img src="${meta.image}" alt="${escapeHtml(cat)}">` : `<span class="category-emoji">${escapeHtml(meta.emoji || '📦')}</span>`;
-        return `<button class="category-tile ${document.getElementById('categoryFilter').value === cat ? 'active' : ''}" onclick="selectCategory('${escapeHtml(cat).replace(/'/g, '&#39;')}')">${visual}<strong>${escapeHtml(cat)}</strong><span class="category-count">${count} إعلان</span></button>`;
+        return `<button class="category-tile ${document.getElementById('categoryFilter').value === cat ? 'active' : ''}" onclick="selectCategory(${JSON.stringify(cat).replace(/</g,'\\u003c')})">${visual}<strong>${escapeHtml(cat)}</strong><span class="category-count">${count} عنصر</span></button>`;
     }).join('');
 }
 function selectCategory(cat) {
@@ -1090,17 +1204,19 @@ function selectCategory(cat) {
     if (meta.type === 'video') currentMainTab = 'video';
     else if (meta.type === 'app') currentMainTab = 'apps';
     else if (meta.type === 'ad') currentMainTab = 'ads';
+    else currentMainTab = 'all';
     document.getElementById('tabAds').classList.toggle('active', currentMainTab === 'ads');
     document.getElementById('tabApps').classList.toggle('active', currentMainTab === 'apps');
     document.getElementById('tabVideos').classList.toggle('active', currentMainTab === 'video');
     renderCategories(); renderItems();
+    document.getElementById('itemsHeading').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function clearCategoryFilter() { document.getElementById('categoryFilter').value = ''; renderCategories(); renderItems(); }
+function clearCategoryFilter() { document.getElementById('categoryFilter').value = ''; currentMainTab = 'ads'; document.getElementById('tabAds').classList.add('active'); document.getElementById('tabApps').classList.remove('active'); document.getElementById('tabVideos').classList.remove('active'); renderCategories(); renderItems(); }
 function videoMarkup(url) {
     const safe = escapeHtml(url);
-    if (/youtube\.com\/watch\?v=|youtu\.be\//i.test(url)) {
-        const id = (url.match(/[?&]v=([^&]+)/) || url.match(/youtu\.be\/([^?&]+)/) || [,''])[1];
-        return id ? `<iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" allowfullscreen loading="lazy"></iframe>` : '<span>🎬 فيديو</span>';
+    if (/youtube\.com\/watch|youtu\.be\/|youtube\.com\/shorts\//i.test(url)) {
+        const id = (url.match(/[?&]v=([^&]+)/) || url.match(/youtu\.be\/([^?&]+)/) || url.match(/youtube\.com\/shorts\/([^?&]+)/) || [,''])[1];
+        return id ? `<iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="مشغل فيديو YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>` : '<span>🎬 فيديو</span>';
     }
     if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) return `<video class="video-frame" controls preload="metadata" src="${safe}"></video>`;
     return '<span>🎬 مقطع فيديو</span>';
@@ -1121,6 +1237,8 @@ async function saveSettings() {
     appData.settings.paymentText = document.getElementById('setPaymentText').value.trim();
     appData.settings.paymentLink = document.getElementById('setPaymentLink').value.trim();
     appData.settings.requireApproval = document.getElementById('setRequireApproval').checked;
+    appData.settings.appDownloadUrl = document.getElementById('setAppDownloadUrl').value.trim();
+    appData.settings.appDownloadText = document.getElementById('setAppDownloadText').value.trim();
 
     const qrFile = document.getElementById('setQrFile').files[0];
     if (qrFile) {
