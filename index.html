@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سوقنا - منصة الإعلانات والعروض والبرامج</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --gold: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+        .top-banner {
+            background: linear-gradient(90deg, #1e3a8a, #2563eb);
+            color: white;
+            text-align: center;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: bold; cursor: pointer; }
+        .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+        .filter-bar {
+            background: white;
+            padding: 15px 5%;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .filter-group { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; }
+        select, input[type="text"], input[type="password"], input[type="url"], textarea {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            background: #fff;
+        }
+        select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+        .main-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 5% 15px;
+        }
+        .tab-btn {
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: 2px solid var(--border);
+            background: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .container { max-width: 1300px; margin: 0 auto; padding: 15px 5%; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+        .card.pinned { border: 2px solid var(--gold); }
+
+        .card-img-wrap { position: relative; height: 200px; background: #e2e8f0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #64748b; font-weight: bold; }
+        .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+        .badge-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            z-index: 2;
+        }
+        .status-available { background: var(--success); }
+        .status-sold { background: var(--danger); }
+
+        .badge-pin {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--gold);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .badge-admin {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 5px;
+            width: fit-content;
+        }
+
+        .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+        .card-meta { font-size: 0.8rem; color: #64748b; display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+        .card-price { font-size: 1.25rem; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+        .card-desc { font-size: 0.9rem; color: #475569; margin-bottom: 15px; flex: 1; }
+
+        .card-footer {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .card-footer .btn { flex: 1; justify-content: center; }
+
+        .info-section {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 35px;
+            border: 1px solid var(--border);
+        }
+        .section-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 15px; color: var(--primary); border-bottom: 2px solid var(--accent); display: inline-block; padding-bottom: 5px; }
+
+        .comment-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .comment-item {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .admin-reply {
+            background: #eff6ff;
+            border-right: 4px solid var(--accent);
+            padding: 10px 14px;
+            margin-top: 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 680px;
+            border-radius: 16px;
+            padding: 25px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; }
+
+        .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .admin-tab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #f1f5f9; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+        .admin-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+
+        .admin-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+        }
+
+        footer {
+            background: var(--primary);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 25px 5%;
+            margin-top: 50px;
+        }
+        .visitor-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div id="topBanner" class="top-banner"></div>
+
+<header>
+    <div class="logo-area" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <span>🛒</span>
+        <span id="siteTitleDisplay">سوقنا</span>
+    </div>
+    <div class="nav-actions">
+        <button class="btn btn-primary" onclick="openModal('addAdModal')">+ أضف إعلان</button>
+        <button class="btn btn-gold" onclick="openModal('paymentModal')">💳 الدفع والباركود</button>
+        <button class="btn btn-outline" onclick="scrollToSection('aboutSection')">ℹ️ من نحن</button>
+        <button class="btn btn-outline" onclick="openAdminAuth()">⚙️ الإدارة</button>
+    </div>
+</header>
+
+<div class="filter-bar">
+    <div class="filter-group">
+        <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج، سيارة، عقار، برنامج..." oninput="renderItems()" style="flex:2; min-width:200px;">
+        <select id="cityFilter" onchange="renderItems()">
+            <option value="">📍 كل المحافظات السورية</option>
+            <option value="حلب">حلب</option>
+            <option value="دمشق">دمشق</option>
+            <option value="ريف دمشق">ريف دمشق</option>
+            <option value="حمص">حمص</option>
+            <option value="حماة">حماة</option>
+            <option value="اللاذقية">اللاذقية</option>
+            <option value="طرطوس">طرطوس</option>
+            <option value="إدلب">إدلب</option>
+            <option value="دير الزور">دير الزور</option>
+            <option value="الحسكة">الحسكة</option>
+            <option value="الرقة">الرقة</option>
+            <option value="درعا">درعا</option>
+            <option value="السويداء">السويداء</option>
+            <option value="القنيطرة">القنيطرة</option>
+        </select>
+        <select id="categoryFilter" onchange="renderItems()">
+            <option value="">📂 كل الأقسام</option>
+        </select>
+        <select id="statusFilter" onchange="renderItems()">
+            <option value="">🏷️ كل الحالات</option>
+            <option value="available">✅ متاح للبيع</option>
+            <option value="sold">❌ مباع</option>
+        </select>
+    </div>
+    <div id="cloudStatus" style="font-size: 0.85rem; font-weight: 600; color: #059669;">⏳ جاري الاتصال بالسحابة...</div>
+</div>
+
+<div class="main-tabs">
+    <button id="tabAds" class="tab-btn active" onclick="switchMainTab('ads')">📢 الإعلانات والعروض</button>
+    <button id="tabApps" class="tab-btn" onclick="switchMainTab('apps')">📱 البرامج والألعاب</button>
+</div>
+
+<div class="container">
+    <div id="itemsGrid" class="grid"></div>
+
+    <!-- قسم التعليقات والتواصل مع الإدارة -->
+    <div class="info-section" id="commentsSection">
+        <div class="section-title">💬 استفسارات وتعليقات الزوار للإدارة</div>
+        <p style="font-size:0.9rem; color:#64748b; margin-bottom:15px;">هل تبحث عن منتج معين أو لديك استفسار للإدارة؟ اترك تعليقك هنا وسنرد عليك بأقرب وقت.</p>
+        <div class="comment-box">
+            <input type="text" id="commentName" placeholder="اسمك الكريم *">
+            <textarea id="commentText" rows="3" placeholder="اكتب استفسارك أو طلبك للإدارة هنا... *"></textarea>
+            <button class="btn btn-primary" style="width:fit-content;" onclick="submitComment()">إرسال التعليق</button>
+        </div>
+        <div id="commentsList"></div>
+    </div>
+
+    <!-- قسم معلومات عنا -->
+    <div class="info-section" id="aboutSection">
+        <div class="section-title">ℹ️ معلومات عنا</div>
+        <p id="aboutTextDisplay" style="color:#334155; font-size:1rem;"></p>
+    </div>
+</div>
+
+<footer>
+    <div>جميع الحقوق محفوظة © <span id="footerSiteName">سوقنا</span> 2026</div>
+    <div class="visitor-badge">👁️ عدد زوار المنصة: <span id="visitorCountDisplay">1,240</span></div>
+</footer>
+
+<!-- نافذة إضافة إعلان -->
+<div id="addAdModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📢 إرسال طلب نشر إعلان</h3>
+            <button class="close-btn" onclick="closeModal('addAdModal')">×</button>
+        </div>
+        <div class="form-group">
+            <label>عنوان الإعلان *</label>
+            <input type="text" id="adTitle" placeholder="مثال: آيفون 15 برو ماكس بحالة الوكالة">
+        </div>
+        <div class="form-group">
+            <label>السعر *</label>
+            <input type="text" id="adPrice" placeholder="مثال: 950 دولار أو 14,000,000 ل.س">
+        </div>
+        <div class="form-group">
+            <label>القسم *</label>
+            <select id="adCategory"></select>
+        </div>
+        <div class="form-group">
+            <label>المحافظة *</label>
+            <select id="adCity">
+                <option value="حلب">حلب</option>
+                <option value="دمشق">دمشق</option>
+                <option value="ريف دمشق">ريف دمشق</option>
+                <option value="حمص">حمص</option>
+                <option value="حماة">حماة</option>
+                <option value="اللاذقية">اللاذقية</option>
+                <option value="طرطوس">طرطوس</option>
+                <option value="إدلب">إدلب</option>
+                <option value="دير الزور">دير الزور</option>
+                <option value="الحسكة">الحسكة</option>
+                <option value="الرقة">الرقة</option>
+                <option value="درعا">درعا</option>
+                <option value="السويداء">السويداء</option>
+                <option value="القنيطرة">القنيطرة</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>رقم الواتساب للتواصل *</label>
+            <input type="text" id="adPhone" placeholder="مثال: 9639XXXXXXXX">
+        </div>
+        <div class="form-group">
+            <label>صورة المنتج (اختياري)</label>
+            <input type="file" id="adImageFile" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label>وصف الإعلان</label>
+            <textarea id="adDesc" rows="3" placeholder="اكتب تفاصيل المنتج ومواصفاته..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="submitAd()">إرسال الطلب للإدارة</button>
+    </div>
+</div>
+
+<!-- نافذة الدفع والباركود -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content" style="text-align:center;">
+        <div class="modal-header">
+            <h3>💳 طرق الدفع والتحويل والتواصل المباشر</h3>
+            <button class="close-btn" onclick="closeModal('paymentModal')">×</button>
+        </div>
+        <p id="paymentInfoText" style="margin-bottom:15px; font-weight:600; color:#1e293b;"></p>
+        <div id="paymentQrContainer" style="max-width:260px; margin:0 auto 15px;"></div>
+        <div id="paymentLinksContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+</div>
+
+<!-- لوحة الإدارة الشاملة -->
+<div id="adminModal" class="modal">
+    <div class="modal-content" style="max-width: 820px;">
+        <div class="modal-header">
+            <h3>⚙️ لوحة إدارة سوقنا الشاملة</h3>
+            <button class="close-btn" onclick="closeModal('adminModal')">×</button>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="switchAdminTab('panelPending', this)">⏳ الطلبات (<span id="pendingCount">0</span>)</button>
+            <button class="admin-tab" onclick="switchAdminTab('panelPublished', this)">📢 المنشورة (<span id="publishedCount">0</span>)</button>
+            <button class="admin-tab" onclick="switchAdminTab('panelDirectPost', this)">✍️ نشر مباشر</button>
+            <button class="admin-tab" onclick="switchAdminTab('panelComments', this)">💬 التعليقات (<span id="commentsCount">0</span>)</button>
+            <button class="admin-tab" onclick="switchAdminTab('panelCategories', this)">📂 الأقسام</button>
+            <button class="admin-tab" onclick="switchAdminTab('panelSettings', this)">🛠️ الإعدادات والباركود</button>
+        </div>
+
+        <!-- 1. الطلبات المعلقة -->
+        <div id="panelPending" class="admin-panel active">
+            <div style="margin-bottom:10px; text-align:left;">
+                <button class="btn btn-primary btn-sm" onclick="loadFromCloud()">🔄 تحديث البيانات من السحابة</button>
+            </div>
+            <div id="pendingList"></div>
+        </div>
+
+        <!-- 2. المنشورة (متاح / مباع / تثبيت / حذف) -->
+        <div id="panelPublished" class="admin-panel">
+            <div id="publishedList"></div>
+        </div>
+
+        <!-- 3. نشر مباشر بصلاحيات الإدارة -->
+        <div id="panelDirectPost" class="admin-panel">
+            <h4 style="margin-bottom:12px;">✨ نشر إعلان رسمي أو برنامج مباشر (بدون انتظار وبشارة الإدارة)</h4>
+            <div class="form-group">
+                <label>النوع</label>
+                <select id="adminPostType">
+                    <option value="ad">📢 إعلان / عرض بيع</option>
+                    <option value="app">📱 برنامج / لعبة</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>العنوان *</label>
+                <input type="text" id="adminPostTitle" placeholder="عنوان العرض أو اسم البرنامج">
+            </div>
+            <div class="form-group">
+                <label>السعر أو الإصدار *</label>
+                <input type="text" id="adminPostPrice" placeholder="مثال: مجاني / 50 دولار / v2.4">
+            </div>
+            <div class="form-group">
+                <label>القسم</label>
+                <select id="adminPostCat"></select>
+            </div>
+            <div class="form-group">
+                <label>المحافظة</label>
+                <select id="adminPostCity">
+                    <option value="كل المحافظات">كل المحافظات</option>
+                    <option value="حلب">حلب</option>
+                    <option value="دمشق">دمشق</option>
+                    <option value="حمص">حمص</option>
+                    <option value="اللاذقية">اللاذقية</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>رقم الواتساب أو رابط التحميل المباشر *</label>
+                <input type="text" id="adminPostLink" placeholder="رقم واتساب للإعلانات أو رابط https:// للبرامج">
+            </div>
+            <div class="form-group">
+                <label>صورة العرض / البرنامج</label>
+                <input type="file" id="adminPostImg" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>التفاصيل</label>
+                <textarea id="adminPostDesc" rows="3"></textarea>
+            </div>
+            <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="submitAdminDirectPost()">🚀 نشر الآن بشارة الإدارة</button>
+        </div>
+
+        <!-- 4. إدارة التعليقات -->
+        <div id="panelComments" class="admin-panel">
+            <div id="adminCommentsList"></div>
+        </div>
+
+        <!-- 5. إدارة الأقسام -->
+        <div id="panelCategories" class="admin-panel">
+            <div style="display:flex; gap:8px; margin-bottom:15px;">
+                <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;">
+                <button class="btn btn-primary" onclick="addCategory()">+ إضافة القسم</button>
+            </div>
+            <div id="adminCategoriesList"></div>
+        </div>
+
+        <!-- 6. الإعدادات والباركود ومن نحن -->
+        <div id="panelSettings" class="admin-panel">
+            <div class="form-group">
+                <label>اسم الموقع</label>
+                <input type="text" id="setSiteName">
+            </div>
+            <div class="form-group">
+                <label>شريط إعلاني علوي (اتركه فارغاً لإخفائه)</label>
+                <input type="text" id="setTopBanner">
+            </div>
+            <div class="form-group">
+                <label>ℹ️ نص قسم (من نحن / معلومات عنا)</label>
+                <textarea id="setAboutText" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>💳 تعليمات الدفع والتحويل النقدي</label>
+                <textarea id="setPaymentText" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>🔗 رابط دفع أو تواصل مباشر (اختياري)</label>
+                <input type="url" id="setPaymentLink" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>📷 رفع صورة باركود (QR Code) للدفع أو التواصل</label>
+                <input type="file" id="setQrFile" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>☁️ رابط مشروع Supabase (للمزامنة السحابية الفورية)</label>
+                <input type="url" id="setSupabaseUrl" placeholder="https://xxxx.supabase.co">
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="setRequireApproval" style="width:auto;">
+                <label style="margin:0;">طلب موافقة الإدارة قبل نشر أي إعلان من الزوار</label>
+            </div>
+            <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveSettings()">💾 حفظ كافة الإعدادات</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================= إعدادات SUPABASE وكلمة المرور =================
+const SUPABASE_KEY = 'sb_publishable_C7cZD8JKU4XrC46v32HFmQ_F_iHfKu8';
+const ADMIN_PASSWORD = 'ibrahim1961'; // كلمة مرور الإدارة محفوظة كما هي دون تغيير
+
+// ملاحظة: ضع رابط مشروع Supabase الخاص بك هنا أو من داخل لوحة الإدارة -> الإعدادات
+let SUPABASE_URL = localStorage.getItem('souqna_sb_url') || 'https://YOUR_PROJECT_ID.supabase.co';
+let supabaseClient = null;
+
+function initSupabase() {
+    if (window.supabase && SUPABASE_URL && SUPABASE_URL.includes('.supabase.co') && !SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+}
+initSupabase();
+
+// ================= البيانات الأساسية والافتراضية =================
+let currentMainTab = 'ads';
+let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
+    settings: {
+        siteName: 'سوقنا',
+        topBanner: 'مرحباً بكم في منصة سوقنا - بيع واشتري وحمّل برامجك بكل سهولة!',
+        aboutText: 'منصة سوقنا هي وجهتك الأولى للبيع والشراء وتحميل أحدث البرامج والألعاب في جميع المحافظات السورية بكل سهولة وأمان.',
+        paymentText: 'للتحويل عبر سيريتل كاش أو MTN كاش أو مسح الباركود المباشر:',
+        paymentLink: '',
+        qrImage: '',
+        requireApproval: true,
+        visitors: 1240
+    },
+    categories: ['عقارات', 'سيارات', 'موبايلات وإلكترونيات', 'أثاث ومنزل', 'وظائف وخدمات', 'برامج كمبيوتر', 'ألعاب وتطبيقات'],
+    items: [
+        {
+            id: 1,
+            type: 'ad',
+            title: 'عرض تجريبي - لابتوب ديل احترافي',
+            price: '450 دولار',
+            category: 'موبايلات وإلكترونيات',
+            city: 'حلب',
+            phone: '963900000000',
+            desc: 'حالة ممتازة جداً مع كامل الملحقات وضمان من الإدارة.',
+            image: '',
+            status: 'available',
+            approved: true,
+            isAdmin: true,
+            pinned: true
+        }
+    ],
+    comments: []
+};
+
+function saveLocal() {
+    localStorage.setItem('souqna_data', JSON.stringify(appData));
+    syncToCloud();
+}
+
+async function syncToCloud() {
+    const statusEl = document.getElementById('cloudStatus');
+    if (!supabaseClient) {
+        statusEl.innerHTML = '🟢 متصل (محلي - أضف رابط Supabase في الإعدادات للمزامنة)';
+        return;
+    }
+    try {
+        const { error } = await supabaseClient.from('souqna_store').upsert({ id: 1, payload: appData });
+        if (error) throw error;
+        statusEl.innerHTML = '☁️ متزامن مع السحابة';
+    } catch (e) {
+        statusEl.innerHTML = '🟡 محفوظ محلياً (تحقق من جدول souqna_store)';
+    }
+}
+
+async function loadFromCloud() {
+    const statusEl = document.getElementById('cloudStatus');
+    if (!supabaseClient) {
+        appData.settings.visitors = (appData.settings.visitors || 1240) + 1;
+        saveLocal();
+        applySettingsToUI();
+        renderItems();
+        renderComments();
+        return;
+    }
+    try {
+        const { data, error } = await supabaseClient.from('souqna_store').select('payload').eq('id', 1).single();
+        if (data && data.payload) {
+            appData = data.payload;
+        }
+        appData.settings.visitors = (appData.settings.visitors || 1240) + 1;
+        await supabaseClient.from('souqna_store').upsert({ id: 1, payload: appData });
+        localStorage.setItem('souqna_data', JSON.stringify(appData));
+        statusEl.innerHTML = '☁️ متصل بالسحابة';
+    } catch (e) {
+        statusEl.innerHTML = '🟢 جاهز للعمل';
+    }
+    applySettingsToUI();
+    renderItems();
+    renderComments();
+    if (document.getElementById('adminModal').style.display === 'flex') {
+        refreshAdminLists();
+    }
+}
+
+// ================= تطبيق الإعدادات على الواجهة =================
+function applySettingsToUI() {
+    const s = appData.settings;
+    document.getElementById('siteTitleDisplay').textContent = s.siteName;
+    document.getElementById('footerSiteName').textContent = s.siteName;
+    document.getElementById('aboutTextDisplay').textContent = s.aboutText;
+    document.getElementById('visitorCountDisplay').textContent = (s.visitors || 1240).toLocaleString();
+
+    const banner = document.getElementById('topBanner');
+    if (s.topBanner && s.topBanner.trim() !== '') {
+        banner.textContent = s.topBanner;
+        banner.style.display = 'block';
+    } else {
+        banner.style.display = 'none';
+    }
+
+    document.getElementById('paymentInfoText').textContent = s.paymentText || '';
+    const qrDiv = document.getElementById('paymentQrContainer');
+    qrDiv.innerHTML = s.qrImage ? `<img src="${s.qrImage}" style="width:100%; border-radius:12px; border:1px solid #ddd;">` : '<div style="padding:20px; background:#f1f5f9; border-radius:12px; color:#64748b; font-size:0.9rem;">لم يتم رفع صورة باركود بعد من لوحة الإدارة</div>';
+
+    const linksDiv = document.getElementById('paymentLinksContainer');
+    linksDiv.innerHTML = s.paymentLink ? `<a href="${s.paymentLink}" target="_blank" class="btn btn-success" style="justify-content:center;">🔗 الانتقال لرابط الدفع / التواصل المباشر</a>` : '';
+
+    const catSelects = ['categoryFilter', 'adCategory', 'adminPostCat'];
+    catSelects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const firstOpt = id === 'categoryFilter' ? '<option value="">📂 كل الأقسام</option>' : '';
+        el.innerHTML = firstOpt + appData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    });
+}
+
+// ================= عرض الإعلانات والبرامج =================
+function switchMainTab(tab) {
+    currentMainTab = tab;
+    document.getElementById('tabAds').classList.toggle('active', tab === 'ads');
+    document.getElementById('tabApps').classList.toggle('active', tab === 'apps');
+    renderItems();
+}
+
+function renderItems() {
+    const grid = document.getElementById('itemsGrid');
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const city = document.getElementById('cityFilter').value;
+    const cat = document.getElementById('categoryFilter').value;
+    const status = document.getElementById('statusFilter').value;
+
+    let filtered = appData.items.filter(item => {
+        if (!item.approved) return false;
+        if (currentMainTab === 'ads' && item.type === 'app') return false;
+        if (currentMainTab === 'apps' && item.type !== 'app') return false;
+        if (city && item.city !== city && item.city !== 'كل المحافظات') return false;
+        if (cat && item.category !== cat) return false;
+        if (status && (item.status || 'available') !== status) return false;
+        if (search && !item.title.toLowerCase().includes(search) && !(item.desc || '').toLowerCase().includes(search)) return false;
+        return true;
+    });
+
+    filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:#64748b;">لا توجد عناصر مطابقة للبحث حالياً.</div>`;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(item => {
+        const isSold = item.status === 'sold';
+        const imgHtml = item.image
+            ? `<img src="${item.image}" alt="${item.title}">`
+            : `<span>${item.type === 'app' ? '📱 برنامج / تطبيق' : '🛒 عرض سوقنا'}</span>`;
+
+        const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
+        const actionBtn = item.type === 'app'
+            ? `<a href="${item.phone}" target="_blank" class="btn btn-primary">⬇️ تحميل البرنامج</a>`
+            : `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك في سوقنا: ' + item.title)}" target="_blank" class="btn btn-success">💬 واتساب</a>`;
+
+        return `
+        <div class="card ${item.pinned ? 'pinned' : ''}">
+            <div class="card-img-wrap">
+                <span class="badge-status ${isSold ? 'status-sold' : 'status-available'}">${isSold ? '❌ مباع' : '✅ متاح'}</span>
+                ${item.pinned ? '<span class="badge-pin">⭐ مميز</span>' : ''}
+                ${imgHtml}
+            </div>
+            <div class="card-body">
+                ${item.isAdmin ? '<span class="badge-admin">⭐ إدارة سوقنا</span>' : ''}
+                <div class="card-meta">
+                    <span>📂 ${item.category}</span>
+                    <span>📍 ${item.city}</span>
+                </div>
+                <div class="card-title">${item.title}</div>
+                <div class="card-price">${item.price}</div>
+                <div class="card-desc">${item.desc || ''}</div>
+                <div class="card-footer">
+                    ${isSold ? '<button class="btn btn-danger" disabled>تم البيع</button>' : actionBtn}
+                    <button class="btn btn-outline" style="color:#0f172a; border-color:#cbd5e1; max-width:50px;" onclick="shareItem('${item.title.replace(/'/g, "\'")}', '${item.price.replace(/'/g, "\'")}')" title="مشاركة">🔗</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function shareItem(title, price) {
+    const text = `شاهد هذا العرض على منصة سوقنا:
+${title}
+السعر: ${price}
+${window.location.href}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// ================= إضافة إعلان زائر =================
+function convertImageToBase64(file) {
+    return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+    });
+}
+
+async function submitAd() {
+    const title = document.getElementById('adTitle').value.trim();
+    const price = document.getElementById('adPrice').value.trim();
+    const category = document.getElementById('adCategory').value;
+    const city = document.getElementById('adCity').value;
+    const phone = document.getElementById('adPhone').value.trim();
+    const desc = document.getElementById('adDesc').value.trim();
+    const file = document.getElementById('adImageFile').files[0];
+
+    if (!title || !price || !phone) {
+        alert('يرجى تعبئة الحقول المطلوبة (العنوان، السعر، رقم الواتساب)');
+        return;
+    }
+
+    const imageBase64 = await convertImageToBase64(file);
+    const autoApprove = !appData.settings.requireApproval;
+
+    appData.items.push({
+        id: Date.now(),
+        type: 'ad',
+        title, price, category, city, phone, desc,
+        image: imageBase64,
+        status: 'available',
+        approved: autoApprove,
+        isAdmin: false,
+        pinned: false
+    });
+
+    saveLocal();
+    closeModal('addAdModal');
+    renderItems();
+    alert(autoApprove ? 'تم نشر إعلانك بنجاح!' : 'تم إرسال طلبك للإدارة وسيتم نشره فور المراجعة.');
+}
+
+// ================= التعليقات واستفسارات الزوار =================
+function submitComment() {
+    const name = document.getElementById('commentName').value.trim();
+    const text = document.getElementById('commentText').value.trim();
+    if (!name || !text) {
+        alert('يرجى كتابة الاسم والتعليق.');
+        return;
+    }
+    appData.comments.unshift({
+        id: Date.now(),
+        name,
+        text,
+        date: new Date().toLocaleDateString('ar-SY'),
+        reply: ''
+    });
+    document.getElementById('commentName').value = '';
+    document.getElementById('commentText').value = '';
+    saveLocal();
+    renderComments();
+}
+
+function renderComments() {
+    const list = document.getElementById('commentsList');
+    if (appData.comments.length === 0) {
+        list.innerHTML = '<p style="color:#64748b; font-size:0.9rem;">لا توجد تعليقات بعد. كن أول من يكتب استفساره!</p>';
+        return;
+    }
+    list.innerHTML = appData.comments.map(c => `
+        <div class="comment-item">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <strong>👤 ${c.name}</strong>
+                <span style="font-size:0.8rem; color:#64748b;">${c.date}</span>
+            </div>
+            <div>${c.text}</div>
+            ${c.reply ? `<div class="admin-reply"><strong>⭐ رد الإدارة:</strong> ${c.reply}</div>` : ''}
+        </div>
+    `).join('');
+}
+
+// ================= لوحة الإدارة وصلاحيات المدير =================
+function openAdminAuth() {
+    const pass = prompt('أدخل كلمة مرور الإدارة:');
+    if (pass === ADMIN_PASSWORD) {
+        openAdminPanel();
+    } else if (pass !== null) {
+        alert('كلمة المرور غير صحيحة!');
+    }
+}
+
+function openAdminPanel() {
+    const s = appData.settings;
+    document.getElementById('setSiteName').value = s.siteName;
+    document.getElementById('setTopBanner').value = s.topBanner || '';
+    document.getElementById('setAboutText').value = s.aboutText || '';
+    document.getElementById('setPaymentText').value = s.paymentText || '';
+    document.getElementById('setPaymentLink').value = s.paymentLink || '';
+    document.getElementById('setRequireApproval').checked = s.requireApproval;
+    document.getElementById('setSupabaseUrl').value = SUPABASE_URL.includes('YOUR_PROJECT_ID') ? '' : SUPABASE_URL;
+
+    refreshAdminLists();
+    openModal('adminModal');
+}
+
+function switchAdminTab(panelId, btn) {
+    document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    btn.classList.add('active');
+}
+
+function refreshAdminLists() {
+    const pending = appData.items.filter(i => !i.approved);
+    const published = appData.items.filter(i => i.approved);
+
+    document.getElementById('pendingCount').textContent = pending.length;
+    document.getElementById('publishedCount').textContent = published.length;
+    document.getElementById('commentsCount').textContent = appData.comments.length;
+
+    document.getElementById('pendingList').innerHTML = pending.length === 0
+        ? '<p style="color:#64748b;">لا توجد طلبات بانتظار الموافقة.</p>'
+        : pending.map(i => `
+            <div class="admin-list-item">
+                <div>
+                    <strong>${i.title}</strong> (${i.price}) - ${i.city} | ${i.phone}
+                    <div style="font-size:0.85rem; color:#475569;">${i.desc || ''}</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn btn-success btn-sm" onclick="approveItem(${i.id})">✅ موافقة ونشر</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteItem(${i.id})">🗑️ حذف</button>
+                </div>
+            </div>`).join('');
+
+    document.getElementById('publishedList').innerHTML = published.length === 0
+        ? '<p style="color:#64748b;">لا توجد عناصر منشورة.</p>'
+        : published.map(i => `
+            <div class="admin-list-item">
+                <div>
+                    <strong>${i.title}</strong> (${i.price})
+                    <span style="font-size:0.8rem; padding:2px 6px; border-radius:4px; background:${i.status === 'sold' ? '#fee2e2' : '#dcfce7'};">
+                        ${i.status === 'sold' ? 'مباع' : 'متاح'}
+                    </span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" onclick="toggleSold(${i.id})">
+                        🔄 ${i.status === 'sold' ? 'تحديد كـ متاح' : 'تحديد كـ مباع'}
+                    </button>
+                    <button class="btn btn-gold btn-sm" onclick="togglePin(${i.id})">
+                        ${i.pinned ? 'إلغاء التثبيت' : '⭐ تثبيت'}
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteItem(${i.id})">🗑️ حذف</button>
+                </div>
+            </div>`).join('');
+
+    document.getElementById('adminCommentsList').innerHTML = appData.comments.length === 0
+        ? '<p style="color:#64748b;">لا توجد تعليقات.</p>'
+        : appData.comments.map(c => `
+            <div class="admin-list-item" style="flex-direction:column; align-items:stretch;">
+                <div style="display:flex; justify-content:space-between;">
+                    <strong>👤 ${c.name}:</strong>
+                    <button class="btn btn-danger btn-sm" onclick="deleteComment(${c.id})">🗑️ حذف التعليق</button>
+                </div>
+                <p style="margin:6px 0;">${c.text}</p>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="replyInput_${c.id}" value="${c.reply || ''}" placeholder="اكتب رد الإدارة هنا..." style="flex:1; padding:6px 10px;">
+                    <button class="btn btn-primary btn-sm" onclick="replyToComment(${c.id})">💬 حفظ الرد</button>
+                </div>
+            </div>`).join('');
+
+    document.getElementById('adminCategoriesList').innerHTML = appData.categories.map((cat, idx) => `
+        <div class="admin-list-item">
+            <span>📂 ${cat}</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteCategory(${idx})">حذف</button>
+        </div>`).join('');
+}
+
+function approveItem(id) {
+    const item = appData.items.find(i => i.id === id);
+    if (item) item.approved = true;
+    saveLocal(); refreshAdminLists(); renderItems();
+}
+
+function toggleSold(id) {
+    const item = appData.items.find(i => i.id === id);
+    if (item) item.status = (item.status === 'sold') ? 'available' : 'sold';
+    saveLocal(); refreshAdminLists(); renderItems();
+}
+
+function togglePin(id) {
+    const item = appData.items.find(i => i.id === id);
+    if (item) item.pinned = !item.pinned;
+    saveLocal(); refreshAdminLists(); renderItems();
+}
+
+function deleteItem(id) {
+    if (!confirm('هل أنت متأكد من الحذف نهائياً؟')) return;
+    appData.items = appData.items.filter(i => i.id !== id);
+    saveLocal(); refreshAdminLists(); renderItems();
+}
+
+async function submitAdminDirectPost() {
+    const type = document.getElementById('adminPostType').value;
+    const title = document.getElementById('adminPostTitle').value.trim();
+    const price = document.getElementById('adminPostPrice').value.trim();
+    const category = document.getElementById('adminPostCat').value;
+    const city = document.getElementById('adminPostCity').value;
+    const phone = document.getElementById('adminPostLink').value.trim();
+    const desc = document.getElementById('adminPostDesc').value.trim();
+    const file = document.getElementById('adminPostImg').files[0];
+
+    if (!title || !price || !phone) {
+        alert('يرجى إدخال العنوان والسعر ورابط التحميل/التواصل.');
+        return;
+    }
+
+    const imageBase64 = await convertImageToBase64(file);
+    appData.items.unshift({
+        id: Date.now(),
+        type, title, price, category, city, phone, desc,
+        image: imageBase64,
+        status: 'available',
+        approved: true,
+        isAdmin: true,
+        pinned: true
+    });
+
+    saveLocal(); refreshAdminLists(); renderItems();
+    alert('تم النشر بنجاح بشارة الإدارة!');
+}
+
+function replyToComment(id) {
+    const c = appData.comments.find(x => x.id === id);
+    if (c) {
+        c.reply = document.getElementById(`replyInput_${id}`).value.trim();
+        saveLocal(); renderComments(); refreshAdminLists();
+        alert('تم نشر رد الإدارة!');
+    }
+}
+
+function deleteComment(id) {
+    appData.comments = appData.comments.filter(c => c.id !== id);
+    saveLocal(); renderComments(); refreshAdminLists();
+}
+
+function addCategory() {
+    const name = document.getElementById('newCategoryName').value.trim();
+    if (name && !appData.categories.includes(name)) {
+        appData.categories.push(name);
+        document.getElementById('newCategoryName').value = '';
+        saveLocal(); applySettingsToUI(); refreshAdminLists();
+    }
+}
+
+function deleteCategory(idx) {
+    appData.categories.splice(idx, 1);
+    saveLocal(); applySettingsToUI(); refreshAdminLists();
+}
+
+async function saveSettings() {
+    appData.settings.siteName = document.getElementById('setSiteName').value.trim() || 'سوقنا';
+    appData.settings.topBanner = document.getElementById('setTopBanner').value.trim();
+    appData.settings.aboutText = document.getElementById('setAboutText').value.trim();
+    appData.settings.paymentText = document.getElementById('setPaymentText').value.trim();
+    appData.settings.paymentLink = document.getElementById('setPaymentLink').value.trim();
+    appData.settings.requireApproval = document.getElementById('setRequireApproval').checked;
+
+    const sbUrl = document.getElementById('setSupabaseUrl').value.trim();
+    if (sbUrl) {
+        SUPABASE_URL = sbUrl;
+        localStorage.setItem('souqna_sb_url', sbUrl);
+        initSupabase();
+    }
+
+    const qrFile = document.getElementById('setQrFile').files[0];
+    if (qrFile) {
+        appData.settings.qrImage = await convertImageToBase64(qrFile);
+    }
+
+    saveLocal();
+    applySettingsToUI();
+    alert('تم حفظ الإعدادات وتحديث الموقع بنجاح!');
+}
+
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+loadFromCloud();
+</script>
+</body>
+</html>
