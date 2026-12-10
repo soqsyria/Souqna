@@ -672,15 +672,14 @@ async function saveDB() {
     } catch (e) {}
     renderAll();
     try {
-        await fetch(`${SB_URL}/rest/v1/site_data?id=eq.1`, {
-            method: 'PATCH',
+        await fetch(`${SB_URL}/rest/v1/site_data`, {
+            method: 'POST',
             headers: {
                 'apikey': SB_KEY,
-                'Authorization': `Bearer ${SB_KEY}`,
+                
                 'Content-Type': 'application/json',
-                'Prefer': 'return=minimal'
-            },
-            body: JSON.stringify({ content: db })
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+            body: JSON.stringify({ id: 1, content: db })
         });
     } catch (err) {
         console.error('خطأ في الحفظ السحابي:', err);
@@ -692,7 +691,7 @@ async function loadCloudDB() {
         const res = await fetch(`${SB_URL}/rest/v1/site_data?id=eq.1&select=content`, {
             headers: {
                 'apikey': SB_KEY,
-                'Authorization': `Bearer ${SB_KEY}`
+               
             }
         });
         const rows = await res.json();
