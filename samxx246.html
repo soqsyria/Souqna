@@ -623,9 +623,16 @@
                     </div>
                 </div>
 
-                <div class="form-group" style="display:flex; align-items:center; gap:10px;">
-                    <input type="checkbox" id="setRequireApproval" style="width:20px; height:20px;">
-                    <label style="margin:0;">مراجعة إعلانات الزوار والموافقة عليها قبل النشر</label>
+                <div class="sub-box">
+                    <div class="sub-box-title">🔐 وضع نشر إعلانات الزوار (بتحقق أو بدون تحقق)</div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                        <button type="button" id="btnPublishNoVerify" class="btn btn-success btn-sm" onclick="setApprovalMode(false)">🔓 فتح النشر بدون تحقق</button>
+                        <button type="button" id="btnPublishWithVerify" class="btn btn-gold btn-sm" onclick="setApprovalMode(true)">🔒 نشر بتحقق الإدارة</button>
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:center; gap:10px; margin-bottom:0;">
+                        <input type="checkbox" id="setRequireApproval" style="width:20px; height:20px;" onchange="syncApprovalButtons()">
+                        <label style="margin:0;">مراجعة إعلانات الزوار والموافقة عليها قبل النشر</label>
+                    </div>
                 </div>
                 <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="saveSettings()">💾 حفظ كافة الإعدادات</button>
             </div>
@@ -1055,6 +1062,7 @@ function populateFormsAndLists() {
     document.getElementById('setPaymentText').value = s.paymentText || '';
     document.getElementById('setPaymentLink').value = s.paymentLink || '';
     document.getElementById('setRequireApproval').checked = !!s.requireApproval;
+    syncApprovalButtons();
 
     const removeMainQrBtn = document.getElementById('removeMainQrBtn');
     const mainQrPreviewBox = document.getElementById('mainQrPreviewBox');
@@ -1485,6 +1493,30 @@ function resetVisitorsCounter() {
     appData.settings.visitorIds = [];
     saveLocal();
     populateFormsAndLists();
+}
+
+function syncApprovalButtons() {
+    const req = !!document.getElementById('setRequireApproval')?.checked;
+    const noVerifyBtn = document.getElementById('btnPublishNoVerify');
+    const withVerifyBtn = document.getElementById('btnPublishWithVerify');
+    if (noVerifyBtn) {
+        noVerifyBtn.style.outline = !req ? '3px solid #0f172a' : 'none';
+        noVerifyBtn.style.opacity = !req ? '1' : '0.75';
+    }
+    if (withVerifyBtn) {
+        withVerifyBtn.style.outline = req ? '3px solid #0f172a' : 'none';
+        withVerifyBtn.style.opacity = req ? '1' : '0.75';
+    }
+}
+
+function setApprovalMode(requireApproval) {
+    const cb = document.getElementById('setRequireApproval');
+    if (cb) cb.checked = !!requireApproval;
+    if (!appData.settings) appData.settings = {};
+    appData.settings.requireApproval = !!requireApproval;
+    syncApprovalButtons();
+    saveLocal();
+    alert(requireApproval ? 'تم تفعيل وضع النشر بتحقق الإدارة.' : 'تم فتح النشر المباشر بدون تحقق.');
 }
 
 async function saveSettings() {
