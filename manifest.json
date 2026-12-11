@@ -1,0 +1,23 @@
+{
+  "name": "سوقنا",
+  "short_name": "سوقنا",
+  "start_url": "https://soqsyria.github.io/",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://soqsyria.github.io/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://soqsyria.github.io/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
