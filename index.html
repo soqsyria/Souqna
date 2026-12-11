@@ -1398,6 +1398,46 @@ function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
 
 initLiveSync();
+
+(function initFreeBrowserNotifications() {
+    if (!('Notification' in window)) return;
+    const seenKey = 'souqna_seen_notif_ids';
+    let seenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));
+
+    if (Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+
+    function notifyNewApprovedItems() {
+        if (typeof appData === 'undefined' || !Array.isArray(appData.items)) return;
+        const approved = appData.items.filter(i => i && i.approved);
+        if (seenIds.size === 0 && approved.length > 0) {
+            approved.forEach(i => seenIds.add(i.id));
+            localStorage.setItem(seenKey, JSON.stringify(Array.from(seenIds).slice(-200)));
+            return;
+        }
+        const fresh = approved.filter(i => !seenIds.has(i.id));
+        fresh.forEach(item => {
+            seenIds.add(item.id);
+            if (Notification.permission === 'granted') {
+                const n = new Notification(`جديد في سوقنا: ${item.title || ''}`, {
+                    body: `${item.category || ''} | ${item.price || ''}`
+                });
+                n.onclick = () => {
+                    window.focus();
+                    if (typeof showItemDetails === 'function') showItemDetails(item.id);
+                    n.close();
+                };
+            }
+        });
+        if (fresh.length > 0) {
+            localStorage.setItem(seenKey, JSON.stringify(Array.from(seenIds).slice(-200)));
+        }
+    }
+
+    setTimeout(notifyNewApprovedItems, 1500);
+    setInterval(notifyNewApprovedItems, 5000);
+})();
 </script>
 </body>
 </html>
