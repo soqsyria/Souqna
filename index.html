@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0f172a">
     <title>سوقنا - منصة الإعلانات والعروض والبرامج والألعاب</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,26 +87,6 @@
         }
 
         .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .instant-ad-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            font-weight: 800;
-            margin-bottom: 14px;
-        }
-        .instant-ad-open {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
-        }
-        .instant-ad-review {
-            background: #fffbeb;
-            color: #92400e;
-            border: 1px solid #fde68a;
-        }
 
         .btn {
             padding: 10px 18px;
@@ -513,6 +497,78 @@
         }
         .section-title { font-size: 1.3rem; font-weight: 900; margin-bottom: 14px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
 
+        .about-subgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+        .about-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .about-box-title {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .about-qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        .about-qr-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+        }
+        .about-qr-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f1f5f9;
+            cursor: pointer;
+        }
+        .about-qr-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 6px;
+            word-break: break-word;
+        }
+        .about-links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .about-link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+        .about-link-anchor {
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 0.92rem;
+            text-decoration: none;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .about-link-anchor:hover { text-decoration: underline; }
+
         .comment-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
         .comment-item {
             background: #f8fafc;
@@ -559,6 +615,22 @@
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; color: var(--primary); }
 
+        .ad-status-notice {
+            background: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+        .ad-status-notice.sent {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
         footer {
             background: var(--primary);
             color: #cbd5e1;
@@ -587,7 +659,7 @@
         <span id="siteTitleDisplay">سوقنا</span>
     </div>
     <div class="nav-actions">
-        <button class="btn btn-primary" onclick="openModal('addAdModal')">+ أضف إعلانك</button>
+        <button class="btn btn-primary" onclick="openAddAdModal()">+ أضف إعلانك</button>
         <button class="btn btn-gold" onclick="openModal('paymentModal')">💳 الدفع والباركود</button>
         <button id="notifStatusBtn" class="btn btn-outline" onclick="requestSouqnaNotifPermission()">🔔 تفعيل الإشعارات</button>
         <button class="btn btn-outline" onclick="scrollToSection('aboutSection')">ℹ️ من نحن</button>
@@ -667,7 +739,16 @@
 
     <div class="info-section" id="aboutSection">
         <div class="section-title">ℹ️ من نحن</div>
-        <p id="aboutTextDisplay" style="color:#334155; font-size:1rem; line-height:1.8;"></p>
+        <p id="aboutTextDisplay" style="color:#334155; font-size:1rem; line-height:1.8; white-space:pre-line;"></p>
+        <div id="aboutExtrasWrapper" class="about-subgrid" style="display:none;">
+            <div id="aboutQrBox" class="about-box" style="display:none;">
+                <div id="aboutQrList" class="about-qr-grid"></div>
+            </div>
+            <div id="aboutLinksBox" class="about-box" style="display:none;">
+                <div class="about-box-title">🔗 الروابط الشخصية وحسابات التواصل</div>
+                <div id="aboutPersonalLinksList" class="about-links-list"></div>
+            </div>
+        </div>
     </div>
 </main>
 
@@ -682,7 +763,7 @@
             <h3>📢 نشر إعلان جديد</h3>
             <button class="close-btn" onclick="closeModal('addAdModal')">×</button>
         </div>
-        <div id="adSubmissionModeBanner" class="instant-ad-badge instant-ad-review">⏳ يُنشر بعد المراجعة — الرجاء الانتظار</div>
+        <div id="adStatusNotice" class="ad-status-notice">⏳ أرسل طلبك للتحقق من المنشور من قِبل الإدارة، وشكراً لصبرك.</div>
         <div class="form-group">
             <label>عنوان الإعلان *</label>
             <input type="text" id="adTitle" placeholder="مثال: آيفون 15 برو ماكس بحالة الوكالة">
@@ -779,6 +860,8 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
         paymentText: 'للتحويل عبر سيريتل كاش أو MTN كاش أو مسح الباركود المباشر:',
         paymentLink: '',
         qrImage: '',
+        aboutQrCodes: [],
+        aboutPersonalLinks: [],
         requireApproval: true,
         visitors: 1240,
         visitorIds: []
@@ -1062,12 +1145,70 @@ function initLiveSync() {
     }, 4000);
 }
 
+function previewQrImage(src, label) {
+    document.getElementById('detailTitle').textContent = label || 'صورة باركود';
+    document.getElementById('detailContent').innerHTML = `
+        <div style="text-align:center;">
+            <img src="${src}" alt="${escapeHtml(label || 'باركود')}" style="max-width:100%; max-height:420px; object-fit:contain; border-radius:14px; border:1px solid var(--border); background:#f8fafc; padding:10px;">
+        </div>
+    `;
+    openModal('itemDetailModal');
+}
+
+function renderAboutExtras() {
+    if (!appData.settings) appData.settings = {};
+    const qrs = Array.isArray(appData.settings.aboutQrCodes) ? appData.settings.aboutQrCodes : [];
+    const links = Array.isArray(appData.settings.aboutPersonalLinks) ? appData.settings.aboutPersonalLinks : [];
+
+    const wrapper = document.getElementById('aboutExtrasWrapper');
+    const qrBox = document.getElementById('aboutQrBox');
+    const linksBox = document.getElementById('aboutLinksBox');
+    const qrListEl = document.getElementById('aboutQrList');
+    const linksListEl = document.getElementById('aboutPersonalLinksList');
+
+    if (!wrapper || !qrBox || !linksBox) return;
+
+    if (qrs.length === 0 && links.length === 0) {
+        wrapper.style.display = 'none';
+        return;
+    }
+
+    wrapper.style.display = 'grid';
+
+    if (qrs.length > 0) {
+        qrBox.style.display = 'block';
+        qrListEl.innerHTML = qrs.map(qr => `
+            <div class="about-qr-card">
+                <img src="${qr.image}" alt="${escapeHtml(qr.label || 'باركود')}" onclick="previewQrImage('${qr.image.replace(/'/g, "\\'")}', '${escapeHtml(qr.label || 'باركود').replace(/'/g, "\\'")}')">
+                <div class="about-qr-label">${escapeHtml(qr.label || 'باركود')}</div>
+            </div>
+        `).join('');
+    } else {
+        qrBox.style.display = 'none';
+    }
+
+    if (links.length > 0) {
+        linksBox.style.display = 'block';
+        linksListEl.innerHTML = links.map(lnk => {
+            const safeHref = /^https?:\/\//i.test(lnk.url) ? lnk.url : `https://${lnk.url}`;
+            return `
+                <div class="about-link-item">
+                    <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="about-link-anchor">🔗 ${escapeHtml(lnk.label || lnk.url)}</a>
+                </div>
+            `;
+        }).join('');
+    } else {
+        linksBox.style.display = 'none';
+    }
+}
+
 function applySettingsToUI() {
     const s = appData.settings || {};
     document.getElementById('siteTitleDisplay').textContent = s.siteName || 'سوقنا';
     document.getElementById('footerSiteName').textContent = s.siteName || 'سوقنا';
     document.getElementById('aboutTextDisplay').textContent = s.aboutText || '';
     document.getElementById('visitorCountDisplay').textContent = (s.visitors || 1240).toLocaleString();
+    renderAboutExtras();
 
     const banner = document.getElementById('topBanner');
     if (s.topBanner && s.topBanner.trim() !== '') {
@@ -1089,7 +1230,6 @@ function applySettingsToUI() {
     if (adCatEl && adCatEl.options.length !== cats.length) {
         adCatEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
     }
-    updateAdSubmissionModeUI();
 }
 
 function switchMainTab(tab) {
@@ -1255,7 +1395,10 @@ function showItemDetails(id) {
 }
 
 function shareItem(title, price) {
-    const text = `شاهد هذا العرض على منصة سوقنا:\n${title}\nالسعر: ${price}\n${window.location.href}`;
+    const text = `شاهد هذا العرض على منصة سوقنا:
+${title}
+السعر: ${price}
+${window.location.href}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 
@@ -1328,6 +1471,18 @@ async function previewAdMedia() {
     }
 }
 
+function resetAdNotice() {
+    const notice = document.getElementById('adStatusNotice');
+    if (!notice) return;
+    notice.classList.remove('sent');
+    notice.textContent = '⏳ أرسل طلبك للتحقق من المنشور من قِبل الإدارة، وشكراً لصبرك.';
+}
+
+function openAddAdModal() {
+    resetAdNotice();
+    openModal('addAdModal');
+}
+
 async function submitAd() {
     const title = document.getElementById('adTitle').value.trim();
     const price = document.getElementById('adPrice').value.trim();
@@ -1358,7 +1513,7 @@ async function submitAd() {
 
     const compressedImages = (await Promise.all(imageFiles.map(f => compressImage(f)))).filter(Boolean);
     const primaryImage = compressedImages[0] || '';
-    const instantOpen = isInstantAdPublishingEnabled();
+    const autoApprove = !(appData.settings && appData.settings.requireApproval);
 
     appData.items.push({
         id: Date.now(),
@@ -1368,21 +1523,27 @@ async function submitAd() {
         images: compressedImages,
         video: videoData,
         status: 'available',
-        approved: instantOpen,
-        pendingReview: !instantOpen,
+        approved: autoApprove,
         isAdmin: false,
         pinned: false
     });
 
     saveLocal();
-    closeModal('addAdModal');
+
+    const notice = document.getElementById('adStatusNotice');
+    if (notice) {
+        notice.classList.add('sent');
+        notice.textContent = autoApprove
+            ? '✅ تم نشر إعلانك بنجاح، وشكراً لصبرك!'
+            : '✅ تم الإرسال بانتظار مراجعة الإدارة، وشكراً لصبرك!';
+    }
+
     renderCategoriesGrid();
     renderItems();
-    alert(
-        instantOpen
-            ? 'مسموح النشر الآن — تم نشر إعلانك فوراً!'
-            : 'يُنشر بعد المراجعة — الرجاء الانتظار.'
-    );
+    setTimeout(() => {
+        closeModal('addAdModal');
+        resetAdNotice();
+    }, 2500);
 }
 
 function submitComment() {
@@ -1423,37 +1584,7 @@ function renderComments() {
     `).join('');
 }
 
-function isInstantAdPublishingEnabled() {
-    const s = (appData && appData.settings) || {};
-    if (typeof s.instantAdPublish === 'boolean') return s.instantAdPublish;
-    if (typeof s.allowDirectAdPublish === 'boolean') return s.allowDirectAdPublish;
-    return !Boolean(s.requireApproval);
-}
-
-function updateAdSubmissionModeUI() {
-    const banner = document.getElementById('adSubmissionModeBanner');
-    const submitBtn = document.querySelector('#addAdModal button[onclick="submitAd()"]');
-    const instantOpen = isInstantAdPublishingEnabled();
-    if (banner) {
-        if (instantOpen) {
-            banner.className = 'instant-ad-badge instant-ad-open';
-            banner.textContent = '✅ مسموح النشر الآن — يُنشر إعلانك فوراً';
-        } else {
-            banner.className = 'instant-ad-badge instant-ad-review';
-            banner.textContent = '⏳ تم إرسال الطلب لمراجعة الإدارة للتحقق من المنشور';
-        }
-    }
-    if (submitBtn) {
-        submitBtn.textContent = instantOpen
-            ? '🚀 نشر الإعلان فوراً'
-            : '📨 إرسال — يُنشر بعد المراجعة (الرجاء الانتظار)';
-    }
-}
-
-function openModal(id) {
-    if (id === 'addAdModal') updateAdSubmissionModeUI();
-    document.getElementById(id).style.display = 'flex';
-}
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
 
@@ -1534,6 +1665,12 @@ initLiveSync();
         notifyNewApprovedItems();
     }, 4000);
 })();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
 </script>
 </body>
 </html>
