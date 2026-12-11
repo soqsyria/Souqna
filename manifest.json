@@ -1,23 +1,27 @@
 {
-  "name": "سوقنا",
+  "name": "سوقنا - منصة الإعلانات والعروض والبرامج والألعاب",
   "short_name": "سوقنا",
-  "start_url": "https://soqsyria.github.io/",
-  "scope": "/",
+  "description": "منصة سوقنا للإعلانات والعروض والبرامج والألعاب في جميع المحافظات السورية",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "dir": "rtl",
-  "lang": "ar",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
+  "lang": "ar",
+  "dir": "rtl",
   "icons": [
     {
-      "src": "https://soqsyria.github.io/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://soqsyria.github.io/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
