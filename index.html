@@ -567,6 +567,7 @@
     <div class="nav-actions">
         <button class="btn btn-primary" onclick="openModal('addAdModal')">+ أضف إعلانك</button>
         <button class="btn btn-gold" onclick="openModal('paymentModal')">💳 الدفع والباركود</button>
+        <button id="notifStatusBtn" class="btn btn-outline" onclick="requestSouqnaNotifPermission()">🔔 تفعيل الإشعارات</button>
         <button class="btn btn-outline" onclick="scrollToSection('aboutSection')">ℹ️ من نحن</button>
     </div>
 </header>
@@ -1435,8 +1436,44 @@ initLiveSync();
         }
     }
 
+    window.requestSouqnaNotifPermission = async function () {
+        if (!('Notification' in window)) {
+            alert('المتصفح أو التطبيق لا يدعم إشعارات الويب.');
+            return;
+        }
+        if (Notification.permission === 'denied') {
+            alert('الإشعارات محظورة من إعدادات المتصفح أو التطبيق. يرجى السماح بها من الإعدادات.');
+            return;
+        }
+        const perm = await Notification.requestPermission();
+        updateNotifBtnLabel();
+        if (perm === 'granted') {
+            if (typeof appData !== 'undefined' && Array.isArray(appData.items)) {
+                appData.items.filter(i => i && i.approved).forEach(i => seenIds.add(i.id));
+                localStorage.setItem(seenKey, JSON.stringify(Array.from(seenIds).slice(-200)));
+            }
+            new Notification('سوقنا', { body: 'تم تفعيل الإشعارات بنجاح!' });
+        }
+    };
+
+    function updateNotifBtnLabel() {
+        const btn = document.getElementById('notifStatusBtn');
+        if (!btn || !('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+            btn.textContent = '🔔 الإشعارات مفعّلة';
+        } else if (Notification.permission === 'denied') {
+            btn.textContent = '🔕 الإشعارات محظورة';
+        } else {
+            btn.textContent = '🔔 تفعيل الإشعارات';
+        }
+    }
+
+    updateNotifBtnLabel();
     setTimeout(notifyNewApprovedItems, 1500);
-    setInterval(notifyNewApprovedItems, 5000);
+    setInterval(() => {
+        updateNotifBtnLabel();
+        notifyNewApprovedItems();
+    }, 4000);
 })();
 </script>
 </body>
