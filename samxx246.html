@@ -254,6 +254,46 @@
         }
         select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 
+        .sub-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .sub-box-title {
+            font-weight: 900;
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .qr-admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .qr-admin-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+        .qr-admin-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+        .qr-admin-card .qr-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin: 6px 0;
+            word-break: break-word;
+        }
+
         .modal {
             display: none;
             position: fixed;
@@ -357,11 +397,7 @@
                 <h2 style="font-weight:900; font-size:1.3rem;">مرحباً بك في لوحة التحكم الشاملة</h2>
                 <span id="cloudStatusAdmin" style="font-size:0.85rem; color:var(--muted); font-weight:700;">⏳ جاري المزامنة...</span>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <span id="instantPublishStatusBadge" style="padding:6px 12px; border-radius:999px; font-size:0.82rem; font-weight:800; background:#fef3c7; color:#92400e;">⏳ يُنشر بعد المراجعة — الرجاء الانتظار</span>
-                <button id="toggleInstantPublishBtn" type="button" class="btn btn-gold btn-sm" onclick="toggleInstantPublishMode()">✅ فتح النشر الفوري</button>
-                <button class="btn btn-primary" onclick="loadFromCloud()">🔄 تحديث البيانات من السحابة</button>
-            </div>
+            <button class="btn btn-primary" onclick="loadFromCloud()">🔄 تحديث البيانات من السحابة</button>
         </div>
 
         <div id="panel-overview" class="panel active">
@@ -372,7 +408,6 @@
                     <button class="btn btn-primary" onclick="switchPanel('directPost', document.querySelectorAll('.nav-item')[3])">+ إضافة إعلان أو برنامج أو لعبة</button>
                     <button class="btn btn-gold" onclick="switchPanel('categories', document.querySelectorAll('.nav-item')[4])">📂 إدارة الأقسام وصورها</button>
                     <button class="btn btn-light" onclick="switchPanel('settings', document.querySelectorAll('.nav-item')[6])">💳 تعديل الباركود والزوار والإعدادات</button>
-                    <button id="overviewInstantPublishBtn" type="button" class="btn btn-gold" onclick="toggleInstantPublishMode()">✅ فتح النشر الفوري</button>
                 </div>
             </div>
         </div>
@@ -535,22 +570,59 @@
                     <label>الشريط الإعلاني العلوي (اتركه فارغاً لإخفائه)</label>
                     <input type="text" id="setTopBanner">
                 </div>
-                <div class="form-group">
-                    <label>ℹ️ نص قسم (من نحن)</label>
-                    <textarea id="setAboutText" rows="3"></textarea>
+
+                <div class="sub-box">
+                    <div class="sub-box-title">ℹ️ التحكم الكامل في قسم (من نحن)</div>
+                    <div class="form-group">
+                        <label>نص التعريف في قسم (من نحن)</label>
+                        <textarea id="setAboutText" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-grid-2" style="align-items:end; margin-bottom:10px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>🔳 إضافة صورة باركود لقسم (من نحن)</label>
+                            <input type="text" id="newAboutQrLabel" placeholder="اسم الباركود (مثال: شام كاش، سيريتل كاش...)" style="margin-bottom:8px;">
+                            <input type="file" id="newAboutQrFile" accept="image/*">
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-primary" style="width:100%;" onclick="addAboutQrCode()">+ إضافة باركود</button>
+                        </div>
+                    </div>
+                    <div id="adminAboutQrList" class="qr-admin-grid" style="margin-bottom:18px;"></div>
+
+                    <div class="form-grid-2" style="align-items:end; margin-bottom:10px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>🔗 إضافة رابط شخصي لقسم (من نحن)</label>
+                            <input type="text" id="newAboutLinkLabel" placeholder="اسم الرابط (مثال: واتساب، تيليغرام، فيسبوك...)" style="margin-bottom:8px;">
+                            <input type="url" id="newAboutLinkUrl" placeholder="https://...">
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-primary" style="width:100%;" onclick="addAboutPersonalLink()">+ إضافة رابط</button>
+                        </div>
+                    </div>
+                    <div id="adminAboutLinksList"></div>
                 </div>
-                <div class="form-group">
-                    <label>💳 تعليمات الدفع والتحويل النقدي</label>
-                    <textarea id="setPaymentText" rows="2"></textarea>
+
+                <div class="sub-box">
+                    <div class="sub-box-title">💳 التحكم في نافذة الدفع والباركود الرئيسي</div>
+                    <div class="form-group">
+                        <label>تعليمات الدفع والتحويل النقدي</label>
+                        <textarea id="setPaymentText" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>رابط دفع أو تواصل مباشر</label>
+                        <input type="url" id="setPaymentLink" placeholder="https://...">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>📷 صورة باركود الدفع الرئيسي (QR Code)</label>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <input type="file" id="setQrFile" accept="image/*" style="flex:1;">
+                            <button type="button" id="removeMainQrBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="removeMainPaymentQr()">🗑️ حذف الباركود الحالي</button>
+                        </div>
+                        <div id="mainQrPreviewBox" style="margin-top:10px;"></div>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>🔗 رابط دفع أو تواصل مباشر</label>
-                    <input type="url" id="setPaymentLink" placeholder="https://...">
-                </div>
-                <div class="form-group">
-                    <label>📷 رفع صورة باركود (QR Code) جديدة</label>
-                    <input type="file" id="setQrFile" accept="image/*">
-                </div>
+
                 <div class="form-group" style="display:flex; align-items:center; gap:10px;">
                     <input type="checkbox" id="setRequireApproval" style="width:20px; height:20px;">
                     <label style="margin:0;">مراجعة إعلانات الزوار والموافقة عليها قبل النشر</label>
@@ -677,8 +749,9 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
         paymentText: 'للتحويل عبر سيريتل كاش أو MTN كاش أو مسح الباركود المباشر:',
         paymentLink: '',
         qrImage: '',
+        aboutQrCodes: [],
+        aboutPersonalLinks: [],
         requireApproval: true,
-        instantAdPublish: false,
         visitors: 1240,
         visitorIds: []
     },
@@ -754,50 +827,6 @@ function getItemImages(item) {
 
 function getItemVideo(item) {
     return String(item.video || item.videoUrl || item.video_url || '').trim();
-}
-
-function isInstantPublishAllowed() {
-    const s = (appData && appData.settings) || {};
-    if (typeof s.instantAdPublish === 'boolean') return s.instantAdPublish;
-    return !Boolean(s.requireApproval);
-}
-
-function updateInstantPublishButtonUI() {
-    const allowed = isInstantPublishAllowed();
-    const badge = document.getElementById('instantPublishStatusBadge');
-    const topBtn = document.getElementById('toggleInstantPublishBtn');
-    const ovBtn = document.getElementById('overviewInstantPublishBtn');
-    const reqCheckbox = document.getElementById('setRequireApproval');
-
-    if (reqCheckbox) {
-        reqCheckbox.checked = !allowed;
-    }
-    if (badge) {
-        badge.style.background = allowed ? '#dcfce7' : '#fef3c7';
-        badge.style.color = allowed ? '#166534' : '#92400e';
-        badge.textContent = allowed
-            ? '✅ مسموح النشر الآن — يُنشر فوراً'
-            : '⏳ يُنشر بعد المراجعة — الرجاء الانتظار';
-    }
-    const btnText = allowed ? '⏳ إغلاق النشر الفوري (بعد المراجعة)' : '✅ فتح النشر الفوري';
-    if (topBtn) {
-        topBtn.className = allowed ? 'btn btn-light btn-sm' : 'btn btn-gold btn-sm';
-        topBtn.textContent = btnText;
-    }
-    if (ovBtn) {
-        ovBtn.className = allowed ? 'btn btn-light' : 'btn btn-gold';
-        ovBtn.textContent = btnText;
-    }
-}
-
-function toggleInstantPublishMode() {
-    if (!appData.settings) appData.settings = {};
-    const nextAllowed = !isInstantPublishAllowed();
-    appData.settings.instantAdPublish = nextAllowed;
-    appData.settings.requireApproval = !nextAllowed;
-    updateInstantPublishButtonUI();
-    saveLocal();
-    populateFormsAndLists();
 }
 
 function loginAdmin() {
@@ -883,8 +912,139 @@ async function loadFromCloud() {
     populateFormsAndLists();
 }
 
+function renderAboutAdminControls() {
+    if (!appData.settings) appData.settings = {};
+    if (!Array.isArray(appData.settings.aboutQrCodes)) appData.settings.aboutQrCodes = [];
+    if (!Array.isArray(appData.settings.aboutPersonalLinks)) appData.settings.aboutPersonalLinks = [];
+
+    const qrListEl = document.getElementById('adminAboutQrList');
+    if (qrListEl) {
+        if (appData.settings.aboutQrCodes.length === 0) {
+            qrListEl.innerHTML = '<div style="grid-column:1/-1; color:var(--muted); font-size:0.86rem;">لا توجد صور باركودات مضافة لقسم (من نحن) بعد.</div>';
+        } else {
+            qrListEl.innerHTML = appData.settings.aboutQrCodes.map((qr, idx) => `
+                <div class="qr-admin-card">
+                    <img src="${qr.image}" alt="${escapeHtml(qr.label || 'باركود')}">
+                    <div class="qr-title">${escapeHtml(qr.label || 'باركود')}</div>
+                    <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-light btn-sm" onclick="renameAboutQrCode(${idx})">✏️</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAboutQrCode(${idx})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    const linksListEl = document.getElementById('adminAboutLinksList');
+    if (linksListEl) {
+        if (appData.settings.aboutPersonalLinks.length === 0) {
+            linksListEl.innerHTML = '<div style="color:var(--muted); font-size:0.86rem;">لا توجد روابط شخصية مضافة لقسم (من نحن) بعد.</div>';
+        } else {
+            linksListEl.innerHTML = appData.settings.aboutPersonalLinks.map((lnk, idx) => `
+                <div class="list-item" style="background:#fff; margin-bottom:8px;">
+                    <div>
+                        <strong>🔗 ${escapeHtml(lnk.label || 'رابط')}</strong>
+                        <div style="font-size:0.82rem; color:var(--accent); word-break:break-all;">${escapeHtml(lnk.url)}</div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-light btn-sm" onclick="editAboutPersonalLink(${idx})">✏️ تعديل</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAboutPersonalLink(${idx})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+}
+
+async function addAboutQrCode() {
+    if (!appData.settings) appData.settings = {};
+    if (!Array.isArray(appData.settings.aboutQrCodes)) appData.settings.aboutQrCodes = [];
+
+    const label = document.getElementById('newAboutQrLabel').value.trim();
+    const file = document.getElementById('newAboutQrFile').files[0];
+    if (!file) {
+        alert('يرجى اختيار صورة الباركود أولاً.');
+        return;
+    }
+    const image = await compressImageFile(file, 600, 0.85);
+    appData.settings.aboutQrCodes.push({
+        id: Date.now(),
+        label: label || 'باركود',
+        image
+    });
+    document.getElementById('newAboutQrLabel').value = '';
+    document.getElementById('newAboutQrFile').value = '';
+    saveLocal();
+    renderAboutAdminControls();
+}
+
+function renameAboutQrCode(idx) {
+    const list = appData.settings?.aboutQrCodes || [];
+    if (!list[idx]) return;
+    const next = prompt('أدخل الاسم الجديد للباركود:', list[idx].label || '');
+    if (next === null) return;
+    list[idx].label = next.trim() || 'باركود';
+    saveLocal();
+    renderAboutAdminControls();
+}
+
+function deleteAboutQrCode(idx) {
+    if (!confirm('هل تريد حذف صورة الباركود هذه؟')) return;
+    appData.settings.aboutQrCodes.splice(idx, 1);
+    saveLocal();
+    renderAboutAdminControls();
+}
+
+function addAboutPersonalLink() {
+    if (!appData.settings) appData.settings = {};
+    if (!Array.isArray(appData.settings.aboutPersonalLinks)) appData.settings.aboutPersonalLinks = [];
+
+    const label = document.getElementById('newAboutLinkLabel').value.trim();
+    const url = document.getElementById('newAboutLinkUrl').value.trim();
+    if (!url) {
+        alert('يرجى إدخال الرابط الشخصي أولاً.');
+        return;
+    }
+    appData.settings.aboutPersonalLinks.push({
+        id: Date.now(),
+        label: label || url,
+        url
+    });
+    document.getElementById('newAboutLinkLabel').value = '';
+    document.getElementById('newAboutLinkUrl').value = '';
+    saveLocal();
+    renderAboutAdminControls();
+}
+
+function editAboutPersonalLink(idx) {
+    const list = appData.settings?.aboutPersonalLinks || [];
+    if (!list[idx]) return;
+    const nextLabel = prompt('اسم الرابط:', list[idx].label || '');
+    if (nextLabel === null) return;
+    const nextUrl = prompt('عنوان الرابط (URL):', list[idx].url || '');
+    if (nextUrl === null || !nextUrl.trim()) return;
+    list[idx].label = nextLabel.trim() || nextUrl.trim();
+    list[idx].url = nextUrl.trim();
+    saveLocal();
+    renderAboutAdminControls();
+}
+
+function deleteAboutPersonalLink(idx) {
+    if (!confirm('هل تريد حذف هذا الرابط؟')) return;
+    appData.settings.aboutPersonalLinks.splice(idx, 1);
+    saveLocal();
+    renderAboutAdminControls();
+}
+
+function removeMainPaymentQr() {
+    if (!confirm('هل تريد حذف صورة باركود الدفع الرئيسي؟')) return;
+    appData.settings.qrImage = '';
+    document.getElementById('setQrFile').value = '';
+    saveLocal();
+    populateFormsAndLists();
+}
+
 function populateFormsAndLists() {
-    updateInstantPublishButtonUI();
     const s = appData.settings || {};
     const cats = getNormalizedCategories();
 
@@ -894,7 +1054,19 @@ function populateFormsAndLists() {
     document.getElementById('setAboutText').value = s.aboutText || '';
     document.getElementById('setPaymentText').value = s.paymentText || '';
     document.getElementById('setPaymentLink').value = s.paymentLink || '';
-    document.getElementById('setRequireApproval').checked = !isInstantPublishAllowed();
+    document.getElementById('setRequireApproval').checked = !!s.requireApproval;
+
+    const removeMainQrBtn = document.getElementById('removeMainQrBtn');
+    const mainQrPreviewBox = document.getElementById('mainQrPreviewBox');
+    if (s.qrImage) {
+        removeMainQrBtn.style.display = 'inline-flex';
+        mainQrPreviewBox.innerHTML = `<img src="${s.qrImage}" alt="باركود الدفع" style="max-width:140px; border-radius:10px; border:1px solid var(--border); background:#fff; padding:4px;">`;
+    } else {
+        removeMainQrBtn.style.display = 'none';
+        mainQrPreviewBox.innerHTML = '';
+    }
+
+    renderAboutAdminControls();
 
     const catOptionsHtml = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
     document.getElementById('adminPostCat').innerHTML = catOptionsHtml;
@@ -1317,15 +1489,13 @@ function resetVisitorsCounter() {
 
 async function saveSettings() {
     const visitorsVal = parseInt(document.getElementById('setVisitorsCount').value, 10);
-    const requireApprovalChecked = document.getElementById('setRequireApproval').checked;
     appData.settings.siteName = document.getElementById('setSiteName').value.trim() || 'سوقنا';
     appData.settings.visitors = Number.isNaN(visitorsVal) || visitorsVal < 0 ? 0 : visitorsVal;
     appData.settings.topBanner = document.getElementById('setTopBanner').value.trim();
     appData.settings.aboutText = document.getElementById('setAboutText').value.trim();
     appData.settings.paymentText = document.getElementById('setPaymentText').value.trim();
     appData.settings.paymentLink = document.getElementById('setPaymentLink').value.trim();
-    appData.settings.requireApproval = requireApprovalChecked;
-    appData.settings.instantAdPublish = !requireApprovalChecked;
+    appData.settings.requireApproval = document.getElementById('setRequireApproval').checked;
 
     const qrFile = document.getElementById('setQrFile').files[0];
     if (qrFile) {
