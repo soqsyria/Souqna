@@ -3,11 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./icon-192.png">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     <title>سوقنا - منصة الإعلانات والعروض والبرامج والألعاب</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +83,26 @@
         }
 
         .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .instant-ad-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+        .instant-ad-open {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .instant-ad-review {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
 
         .btn {
             padding: 10px 18px;
@@ -666,6 +682,7 @@
             <h3>📢 نشر إعلان جديد</h3>
             <button class="close-btn" onclick="closeModal('addAdModal')">×</button>
         </div>
+        <div id="adSubmissionModeBanner" class="instant-ad-badge instant-ad-review">⏳ يُنشر بعد المراجعة — الرجاء الانتظار</div>
         <div class="form-group">
             <label>عنوان الإعلان *</label>
             <input type="text" id="adTitle" placeholder="مثال: آيفون 15 برو ماكس بحالة الوكالة">
@@ -1072,6 +1089,7 @@ function applySettingsToUI() {
     if (adCatEl && adCatEl.options.length !== cats.length) {
         adCatEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
     }
+    updateAdSubmissionModeUI();
 }
 
 function switchMainTab(tab) {
@@ -1340,7 +1358,7 @@ async function submitAd() {
 
     const compressedImages = (await Promise.all(imageFiles.map(f => compressImage(f)))).filter(Boolean);
     const primaryImage = compressedImages[0] || '';
-    const autoApprove = !(appData.settings && appData.settings.requireApproval);
+    const instantOpen = isInstantAdPublishingEnabled();
 
     appData.items.push({
         id: Date.now(),
@@ -1350,7 +1368,8 @@ async function submitAd() {
         images: compressedImages,
         video: videoData,
         status: 'available',
-        approved: autoApprove,
+        approved: instantOpen,
+        pendingReview: !instantOpen,
         isAdmin: false,
         pinned: false
     });
@@ -1359,7 +1378,11 @@ async function submitAd() {
     closeModal('addAdModal');
     renderCategoriesGrid();
     renderItems();
-    alert(autoApprove ? 'تم نشر إعلانك بنجاح!' : 'تم إرسال طلبك للإدارة وسيتم نشره فور المراجعة.');
+    alert(
+        instantOpen
+            ? 'مسموح النشر الآن — تم نشر إعلانك فوراً!'
+            : 'يُنشر بعد المراجعة — الرجاء الانتظار.'
+    );
 }
 
 function submitComment() {
@@ -1400,7 +1423,37 @@ function renderComments() {
     `).join('');
 }
 
-function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function isInstantAdPublishingEnabled() {
+    const s = (appData && appData.settings) || {};
+    if (typeof s.instantAdPublish === 'boolean') return s.instantAdPublish;
+    if (typeof s.allowDirectAdPublish === 'boolean') return s.allowDirectAdPublish;
+    return !Boolean(s.requireApproval);
+}
+
+function updateAdSubmissionModeUI() {
+    const banner = document.getElementById('adSubmissionModeBanner');
+    const submitBtn = document.querySelector('#addAdModal button[onclick="submitAd()"]');
+    const instantOpen = isInstantAdPublishingEnabled();
+    if (banner) {
+        if (instantOpen) {
+            banner.className = 'instant-ad-badge instant-ad-open';
+            banner.textContent = '✅ مسموح النشر الآن — يُنشر إعلانك فوراً';
+        } else {
+            banner.className = 'instant-ad-badge instant-ad-review';
+            banner.textContent = '⏳ تم إرسال الطلب لمراجعة الإدارة للتحقق من المنشور';
+        }
+    }
+    if (submitBtn) {
+        submitBtn.textContent = instantOpen
+            ? '🚀 نشر الإعلان فوراً'
+            : '📨 إرسال — يُنشر بعد المراجعة (الرجاء الانتظار)';
+    }
+}
+
+function openModal(id) {
+    if (id === 'addAdModal') updateAdSubmissionModeUI();
+    document.getElementById(id).style.display = 'flex';
+}
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
 
@@ -1481,12 +1534,6 @@ initLiveSync();
         notifyNewApprovedItems();
     }, 4000);
 })();
-
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-}
 </script>
 </body>
 </html>
