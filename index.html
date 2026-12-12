@@ -84,7 +84,9 @@
             justify-content: center;
             font-size: 1.35rem;
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            overflow: hidden;
         }
+        .logo-badge img { width: 100%; height: 100%; object-fit: cover; }
 
         .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
@@ -136,6 +138,18 @@
             max-width: 1100px;
             margin: 0 auto;
             text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-banner-img {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 18px;
+            margin: 0 auto 18px;
+            display: none;
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
         }
         .hero-title {
             font-size: 2rem;
@@ -174,6 +188,44 @@
             transition: border-color 0.2s;
         }
         select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+        .promo-strip {
+            max-width: 1300px;
+            margin: 18px auto 0;
+            padding: 0 5%;
+            display: none;
+        }
+        .promo-strip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .promo-banner-card {
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: 0.2s;
+        }
+        .promo-banner-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .promo-banner-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+        .promo-banner-caption {
+            padding: 10px 14px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
 
         .categories-section {
             max-width: 1300px;
@@ -425,11 +477,14 @@
             border-radius: 14px;
             padding: 10px;
         }
-        .detail-video-box video {
+        .detail-video-box video,
+        .detail-video-box iframe {
             width: 100%;
-            max-height: 300px;
+            min-height: 240px;
+            max-height: 340px;
             border-radius: 10px;
             display: block;
+            border: 0;
         }
 
         .badge-status {
@@ -655,21 +710,21 @@
 
 <header>
     <div class="logo-area" onclick="resetHome()" title="الرئيسية">
-        <div class="logo-badge">🛒</div>
+        <div class="logo-badge" id="siteLogoBadge">🛒</div>
         <span id="siteTitleDisplay">سوقنا</span>
     </div>
     <div class="nav-actions">
-        <button class="btn btn-primary" onclick="openAddAdModal()">+ أضف إعلانك</button>
-        <button class="btn btn-gold" onclick="openModal('paymentModal')">💳 الدفع والباركود</button>
-        <button id="notifStatusBtn" class="btn btn-outline" onclick="requestSouqnaNotifPermission()">🔔 تفعيل الإشعارات</button>
-        <button class="btn btn-outline" onclick="scrollToSection('aboutSection')">ℹ️ من نحن</button>
+        <button id="btnAddAdHeader" class="btn btn-primary" onclick="openAddAdModal()">+ أضف إعلانك</button>
+        <button id="btnPaymentHeader" class="btn btn-gold" onclick="openModal('paymentModal')">💳 الدفع والباركود</button>
+        <button id="btnAboutHeader" class="btn btn-outline" onclick="scrollToSection('aboutSection')">ℹ️ من نحن</button>
     </div>
 </header>
 
 <section class="hero-section">
     <div class="hero-content">
-        <h1 class="hero-title">منصة سوقنا للإعلانات والعروض والبرامج والألعاب</h1>
-        <p class="hero-subtitle">تصفح آلاف العروض والمنتجات والبرامج والألعاب في جميع المحافظات السورية وتواصل مع البائعين مباشرة</p>
+        <img id="heroBannerImgDisplay" class="hero-banner-img" alt="غلاف المنصة">
+        <h1 id="heroTitleDisplay" class="hero-title">منصة سوقنا للإعلانات والعروض والبرامج والألعاب</h1>
+        <p id="heroSubtitleDisplay" class="hero-subtitle">تصفح آلاف العروض والمنتجات والبرامج والألعاب في جميع المحافظات السورية وتواصل مع البائعين مباشرة</p>
         <div class="search-glass-box">
             <input type="text" id="searchInput" placeholder="🔍 ابحث عن سيارة، عقار، موبايل، برنامج، لعبة..." oninput="renderItems()">
             <select id="cityFilter" onchange="renderItems()">
@@ -701,11 +756,15 @@
 <section class="categories-section">
     <div class="categories-wrapper">
         <div class="categories-header">
-            <h3>🗂️ تصفح حسب نوع المنتج (الأقسام)</h3>
+            <h3 id="categoriesSectionTitle">🗂️ تصفح حسب نوع المنتج (الأقسام)</h3>
             <span id="activeCategoryLabel" class="active-cat-badge">عرض: الكل</span>
         </div>
         <div id="categoriesGrid" class="categories-grid"></div>
     </div>
+</section>
+
+<section id="promoBannersSection" class="promo-strip">
+    <div id="promoBannersGrid" class="promo-strip-grid"></div>
 </section>
 
 <div class="main-tabs">
@@ -727,25 +786,25 @@
     <div id="itemsGrid" class="grid"></div>
 
     <div class="info-section" id="commentsSection">
-        <div class="section-title">💬 استفسارات وتعليقات الزوار للإدارة</div>
-        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:16px;">هل تبحث عن منتج معين أو لديك استفسار للإدارة؟ اترك رسالتك هنا وسنرد عليك بأقرب وقت.</p>
+        <div id="commentsSectionTitle" class="section-title">💬 استفسارات وتعليقات الزوار للإدارة</div>
+        <p id="commentsSectionSubtitle" style="font-size:0.92rem; color:var(--text-muted); margin-bottom:16px;">هل تبحث عن منتج معين أو لديك استفسار للإدارة؟ اترك رسالتك هنا وسنرد عليك بأقرب وقت.</p>
         <div class="comment-box">
             <input type="text" id="commentName" placeholder="اسمك الكريم *">
             <textarea id="commentText" rows="3" placeholder="اكتب استفسارك أو طلبك للإدارة هنا... *"></textarea>
-            <button class="btn btn-primary" style="width:fit-content;" onclick="submitComment()">📨 إرسال التعليق</button>
+            <button id="btnSubmitComment" class="btn btn-primary" style="width:fit-content;" onclick="submitComment()">📨 إرسال التعليق</button>
         </div>
         <div id="commentsList"></div>
     </div>
 
     <div class="info-section" id="aboutSection">
-        <div class="section-title">ℹ️ من نحن</div>
+        <div id="aboutSectionTitle" class="section-title">ℹ️ من نحن</div>
         <p id="aboutTextDisplay" style="color:#334155; font-size:1rem; line-height:1.8; white-space:pre-line;"></p>
         <div id="aboutExtrasWrapper" class="about-subgrid" style="display:none;">
             <div id="aboutQrBox" class="about-box" style="display:none;">
                 <div id="aboutQrList" class="about-qr-grid"></div>
             </div>
             <div id="aboutLinksBox" class="about-box" style="display:none;">
-                <div class="about-box-title">🔗 الروابط الشخصية وحسابات التواصل</div>
+                <div id="aboutLinksBoxTitle" class="about-box-title">🔗 الروابط الشخصية وحسابات التواصل</div>
                 <div id="aboutPersonalLinksList" class="about-links-list"></div>
             </div>
         </div>
@@ -753,14 +812,16 @@
 </main>
 
 <footer>
-    <div style="font-weight:700; font-size:1.05rem;">جميع الحقوق محفوظة © <span id="footerSiteName">سوقنا</span> 2026</div>
-    <div class="visitor-badge">👁️ عدد زوار المنصة: <span id="visitorCountDisplay">1,240</span></div>
+    <div id="footerRightsWrapper" style="font-weight:700; font-size:1.05rem;">
+        <span id="footerRightsPrefix">جميع الحقوق محفوظة ©</span> <span id="footerSiteName">سوقنا</span> <span id="footerYearText">2026</span>
+    </div>
+    <div class="visitor-badge">👁️ <span id="visitorLabelText">عدد زوار المنصة:</span> <span id="visitorCountDisplay">1,240</span></div>
 </footer>
 
 <div id="addAdModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>📢 نشر إعلان جديد</h3>
+            <h3 id="addAdModalTitle">📢 نشر إعلان جديد</h3>
             <button class="close-btn" onclick="closeModal('addAdModal')">×</button>
         </div>
         <div id="adStatusNotice" class="ad-status-notice">⏳ أرسل طلبك للتحقق من المنشور من قِبل الإدارة، وشكراً لصبرك.</div>
@@ -800,28 +861,29 @@
             <input type="text" id="adPhone" placeholder="مثال: 9639XXXXXXXX">
         </div>
         <div class="form-group">
-            <label>صور المنتج (اختياري - يمكنك اختيار عدة صور)</label>
+            <label>صور المنتج (اختياري - يمكنك اختيار عدة صور أو وضع روابط صور)</label>
             <input type="file" id="adImageFile" accept="image/*" multiple onchange="previewAdMedia()">
+            <input type="text" id="adImageUrls" placeholder="أو ضع روابط صور مفصولة بفاصلة أو سطر جديد..." style="margin-top:8px;" oninput="previewAdMedia()">
             <div id="adImagesPreview" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
         </div>
         <div class="form-group">
-            <label>فيديو للمنتج (اختياري - ملف فيديو أو رابط مباشر)</label>
+            <label>فيديو للمنتج (اختياري - ملف فيديو أو رابط خارجي مثل يوتيوب)</label>
             <input type="file" id="adVideoFile" accept="video/*" onchange="previewAdMedia()">
-            <input type="url" id="adVideoUrl" placeholder="أو ضع رابط فيديو مباشر (MP4 / يوتيوب / فيسبوك...)" style="margin-top:8px;" oninput="previewAdMedia()">
+            <input type="url" id="adVideoUrl" placeholder="أو ضع رابط فيديو (يوتيوب / فيسبوك / تيك توك / MP4...)" style="margin-top:8px;" oninput="previewAdMedia()">
             <div id="adVideoPreview" style="margin-top:8px;"></div>
         </div>
         <div class="form-group">
             <label>وصف الإعلان</label>
             <textarea id="adDesc" rows="3" placeholder="اكتب تفاصيل المنتج ومواصفاته..."></textarea>
         </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="submitAd()">🚀 إرسال الإعلان الآن</button>
+        <button id="btnSubmitAd" class="btn btn-primary" style="width:100%;" onclick="submitAd()">🚀 إرسال الإعلان الآن</button>
     </div>
 </div>
 
 <div id="paymentModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <div class="modal-header">
-            <h3>💳 طرق الدفع والتحويل والتواصل المباشر</h3>
+            <h3 id="paymentModalTitle">💳 طرق الدفع والتحويل والتواصل المباشر</h3>
             <button class="close-btn" onclick="closeModal('paymentModal')">×</button>
         </div>
         <p id="paymentInfoText" style="margin-bottom:16px; font-weight:700; color:#1e293b;"></p>
@@ -852,6 +914,57 @@ let pageHistory = [];
 let lastPayloadHash = '';
 let isSyncing = false;
 
+const DEFAULT_UI_TEXTS = {
+    pageDocTitle: 'سوقنا - منصة الإعلانات والعروض والبرامج والألعاب',
+    logoIcon: '🛒',
+    btnAddAdHeader: '+ أضف إعلانك',
+    btnPaymentHeader: '💳 الدفع والباركود',
+    btnAboutHeader: 'ℹ️ من نحن',
+    heroTitle: 'منصة سوقنا للإعلانات والعروض والبرامج والألعاب',
+    heroSubtitle: 'تصفح آلاف العروض والمنتجات والبرامج والألعاب في جميع المحافظات السورية وتواصل مع البائعين مباشرة',
+    searchPlaceholder: '🔍 ابحث عن سيارة، عقار، موبايل، برنامج، لعبة...',
+    cityFilterAll: '📍 كل المحافظات والمناطق',
+    statusFilterAll: '📋 كل الحالات (متاح ومباع)',
+    statusFilterAvailable: '✅ متاح للبيع',
+    statusFilterSold: '❌ مباع',
+    categoriesSectionTitle: '🗂️ تصفح حسب نوع المنتج (الأقسام)',
+    allCategoriesCardTitle: 'كل الأقسام',
+    tabAdsLabel: '📢 الإعلانات والعروض',
+    tabAppsLabel: '📱 البرامج',
+    tabGamesLabel: '🎮 الألعاب',
+    tabVideosLabel: '🎬 الفيديوهات',
+    latestAdsTitle: '🛒 أحدث الإعلانات والعروض',
+    defaultPageHint: 'اضغط على أي قسم بالأعلى لعرض جميع عناصره',
+    backBtnLabel: '↩ رجوع للخلف',
+    emptyItemsMessage: 'لا توجد عناصر مطابقة في هذا القسم حالياً.',
+    commentsSectionTitle: '💬 استفسارات وتعليقات الزوار للإدارة',
+    commentsSectionSubtitle: 'هل تبحث عن منتج معين أو لديك استفسار للإدارة؟ اترك رسالتك هنا وسنرد عليك بأقرب وقت.',
+    commentNamePlaceholder: 'اسمك الكريم *',
+    commentTextPlaceholder: 'اكتب استفسارك أو طلبك للإدارة هنا... *',
+    btnSubmitComment: '📨 إرسال التعليق',
+    emptyCommentsMessage: 'لا توجد تعليقات بعد. كن أول من يكتب استفساره!',
+    aboutSectionTitle: 'ℹ️ من نحن',
+    aboutLinksBoxTitle: '🔗 الروابط الشخصية وحسابات التواصل',
+    footerRightsPrefix: 'جميع الحقوق محفوظة ©',
+    footerYearText: '2026',
+    visitorLabelText: 'عدد زوار المنصة:',
+    addAdModalTitle: '📢 نشر إعلان جديد',
+    adNoticePending: '⏳ أرسل طلبك للتحقق من المنشور من قِبل الإدارة، وشكراً لصبرك.',
+    adSuccessAuto: '✅ تم نشر إعلانك بنجاح، وشكراً لصبرك!',
+    adSuccessReview: '✅ تم الإرسال بانتظار مراجعة الإدارة، وشكراً لصبرك!',
+    btnSubmitAd: '🚀 إرسال الإعلان الآن',
+    paymentModalTitle: '💳 طرق الدفع والتحويل والتواصل المباشر',
+    badgeAvailableText: '✅ متاح',
+    badgeSoldText: '❌ مباع',
+    badgePinnedText: '⭐ مميز',
+    badgeAdminText: '⭐ إدارة سوقنا',
+    btnWhatsappText: '💬 واتساب',
+    btnDownloadAppText: '⬇️ تحميل البرنامج',
+    btnDownloadGameText: '🎮 تحميل اللعبة',
+    btnWatchVideoText: '▶️ مشاهدة الفيديو',
+    btnSoldOutText: 'تم البيع'
+};
+
 let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
     settings: {
         siteName: 'سوقنا',
@@ -860,8 +973,13 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
         paymentText: 'للتحويل عبر سيريتل كاش أو MTN كاش أو مسح الباركود المباشر:',
         paymentLink: '',
         qrImage: '',
+        siteLogoImage: '',
+        heroBannerImage: '',
+        defaultItemImage: '',
+        promoBanners: [],
         aboutQrCodes: [],
         aboutPersonalLinks: [],
+        uiTexts: { ...DEFAULT_UI_TEXTS },
         requireApproval: true,
         visitors: 1240,
         visitorIds: []
@@ -880,6 +998,14 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
     items: [],
     comments: []
 };
+
+function getUiText(key) {
+    const custom = (appData.settings && appData.settings.uiTexts) || {};
+    if (typeof custom[key] === 'string' && custom[key].trim() !== '') {
+        return custom[key];
+    }
+    return DEFAULT_UI_TEXTS[key] || '';
+}
 
 function normalizeCategoryEntry(cat) {
     if (typeof cat === 'string') {
@@ -933,7 +1059,9 @@ function getItemImages(item) {
     const list = [];
     if (Array.isArray(item.images)) {
         item.images.forEach(src => {
-            if (typeof src === 'string' && src.trim()) list.push(src.trim());
+            if (typeof src === 'string' && src.trim() && !list.includes(src.trim())) {
+                list.push(src.trim());
+            }
         });
     }
     if (typeof item.image === 'string' && item.image.trim() && !list.includes(item.image.trim())) {
@@ -942,14 +1070,74 @@ function getItemImages(item) {
     return list;
 }
 
+function isVideoUrlOrSource(src) {
+    if (!src || typeof src !== 'string') return false;
+    const s = src.trim();
+    if (!s) return false;
+    if (s.startsWith('data:video/') || s.startsWith('blob:')) return true;
+    if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(s)) return true;
+    if (/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/|vimeo\.com\/|dailymotion\.com\/video\/|facebook\.com\/.*\/videos\/|fb\.watch\/|drive\.google\.com\/file\/d\/)/i.test(s)) {
+        return true;
+    }
+    return false;
+}
+
 function getItemVideo(item) {
     const rawVideo = item.video || item.videoUrl || item.video_url || '';
     if (typeof rawVideo === 'string' && rawVideo.trim()) return rawVideo.trim();
     if (getItemType(item) === 'video' && typeof item.phone === 'string') {
         const clean = item.phone.trim();
-        if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(clean) || clean.startsWith('data:video/')) {
+        if (isVideoUrlOrSource(clean) || /^https?:\/\//i.test(clean)) {
             return clean;
         }
+    }
+    return '';
+}
+
+function getYouTubeId(url) {
+    const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : '';
+}
+
+function getEmbedUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    const ytId = getYouTubeId(raw);
+    if (ytId) return `https://www.youtube.com/embed/${ytId}?rel=0`;
+
+    const vimeoMatch = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+    if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+
+    const dmMatch = raw.match(/dailymotion\.com\/video\/([A-Za-z0-9]+)/i);
+    if (dmMatch) return `https://www.dailymotion.com/embed/video/${dmMatch[1]}`;
+
+    const gdriveMatch = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+    if (gdriveMatch) return `https://drive.google.com/file/d/${gdriveMatch[1]}/preview`;
+
+    return '';
+}
+
+function renderVideoPlayerHtml(videoSrc, title = 'فيديو') {
+    if (!videoSrc) return '';
+    const embedUrl = getEmbedUrl(videoSrc);
+    if (embedUrl) {
+        return `
+            <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div style="margin-top:8px; text-align:left;">
+                <a href="${escapeHtml(videoSrc)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd; font-size:0.82rem; font-weight:700; text-decoration:none;">🔗 فتح الرابط الخارجي</a>
+            </div>
+        `;
+    }
+    if (videoSrc.startsWith('data:video/') || videoSrc.startsWith('blob:') || /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(videoSrc)) {
+        return `<video src="${escapeHtml(videoSrc)}" controls muted playsinline preload="metadata"></video>`;
+    }
+    if (/^https?:\/\//i.test(videoSrc)) {
+        return `
+            <video src="${escapeHtml(videoSrc)}" controls muted playsinline preload="metadata"></video>
+            <div style="margin-top:8px; text-align:left;">
+                <a href="${escapeHtml(videoSrc)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd; font-size:0.82rem; font-weight:700; text-decoration:none;">🔗 فتح رابط الفيديو الخارجي</a>
+            </div>
+        `;
     }
     return '';
 }
@@ -981,7 +1169,7 @@ function renderCategoriesGrid() {
     let html = `
         <div class="cat-card ${selectedCategory === '' ? 'active' : ''}" onclick="selectCategory('')">
             <div class="cat-icon-box">🌐</div>
-            <div class="cat-name">كل الأقسام</div>
+            <div class="cat-name">${escapeHtml(getUiText('allCategoriesCardTitle'))}</div>
             <div class="cat-count">${totalCount} عنصر</div>
         </div>
     `;
@@ -990,7 +1178,7 @@ function renderCategoriesGrid() {
         const count = approvedItems.filter(i => i.category === cat.name).length;
         const isActive = selectedCategory === cat.name;
         return `
-            <div class="cat-card ${isActive ? 'active' : ''}" onclick="selectCategory('${cat.name.replace(/'/g, "\\'")}')">
+            <div class="cat-card ${isActive ? 'active' : ''}" onclick="selectCategory('${cat.name.replace(/'/g, "\'")}')">
                 <div class="cat-icon-box">${getCategoryVisualHtml(cat)}</div>
                 <div class="cat-name">${escapeHtml(cat.name)}</div>
                 <div class="cat-count">${count} عنصر</div>
@@ -1014,16 +1202,16 @@ function selectCategory(cat) {
 }
 
 function getTabLabel(tab) {
-    if (tab === 'apps') return '📱 البرامج';
-    if (tab === 'game') return '🎮 الألعاب';
-    if (tab === 'video') return '🎬 الفيديوهات';
-    return '🛒 أحدث الإعلانات والعروض';
+    if (tab === 'apps') return getUiText('tabAppsLabel');
+    if (tab === 'game') return getUiText('tabGamesLabel');
+    if (tab === 'video') return getUiText('tabVideosLabel');
+    return getUiText('latestAdsTitle');
 }
 
 function updatePageToolbar() {
     const title = getTabLabel(currentMainTab);
     document.getElementById('pageTitle').textContent = selectedCategory ? `📂 قسم: ${selectedCategory}` : title;
-    document.getElementById('pageHint').textContent = selectedCategory ? `جميع العناصر المنشورة ضمن قسم (${selectedCategory})` : 'اضغط على أي قسم بالأعلى لعرض جميع عناصره';
+    document.getElementById('pageHint').textContent = selectedCategory ? `جميع العناصر المنشورة ضمن قسم (${selectedCategory})` : getUiText('defaultPageHint');
     document.getElementById('backPageBtn').classList.toggle('visible', pageHistory.length > 0 || selectedCategory !== '');
 }
 
@@ -1146,13 +1334,42 @@ function initLiveSync() {
 }
 
 function previewQrImage(src, label) {
-    document.getElementById('detailTitle').textContent = label || 'صورة باركود';
+    document.getElementById('detailTitle').textContent = label || 'عرض الصورة';
     document.getElementById('detailContent').innerHTML = `
         <div style="text-align:center;">
-            <img src="${src}" alt="${escapeHtml(label || 'باركود')}" style="max-width:100%; max-height:420px; object-fit:contain; border-radius:14px; border:1px solid var(--border); background:#f8fafc; padding:10px;">
+            <img src="${src}" alt="${escapeHtml(label || 'صورة')}" style="max-width:100%; max-height:440px; object-fit:contain; border-radius:14px; border:1px solid var(--border); background:#f8fafc; padding:10px;">
         </div>
     `;
     openModal('itemDetailModal');
+}
+
+function renderPromoBanners() {
+    const s = appData.settings || {};
+    const banners = Array.isArray(s.promoBanners) ? s.promoBanners : [];
+    const sec = document.getElementById('promoBannersSection');
+    const grid = document.getElementById('promoBannersGrid');
+    if (!sec || !grid) return;
+
+    if (banners.length === 0) {
+        sec.style.display = 'none';
+        return;
+    }
+
+    sec.style.display = 'block';
+    grid.innerHTML = banners.map(b => {
+        const hasLink = b.link && b.link.trim() !== '';
+        const safeHref = hasLink ? (/^https?:\/\//i.test(b.link.trim()) ? b.link.trim() : `https://${b.link.trim()}`) : '';
+        const imgTag = hasLink
+            ? `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer"><img src="${b.image}" alt="${escapeHtml(b.title || 'بانر')}" loading="lazy"></a>`
+            : `<img src="${b.image}" alt="${escapeHtml(b.title || 'بانر')}" loading="lazy" onclick="previewQrImage('${b.image.replace(/'/g, "\'")}', '${escapeHtml(b.title || 'بانر إعلاني').replace(/'/g, "\'")}')">`;
+        const captionHtml = (b.title || hasLink)
+            ? `<div class="promo-banner-caption">
+                <span>${escapeHtml(b.title || '')}</span>
+                ${hasLink ? `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none; font-size:0.8rem;">🔗 زيارة</a>` : ''}
+               </div>`
+            : '';
+        return `<div class="promo-banner-card">${imgTag}${captionHtml}</div>`;
+    }).join('');
 }
 
 function renderAboutExtras() {
@@ -1179,7 +1396,7 @@ function renderAboutExtras() {
         qrBox.style.display = 'block';
         qrListEl.innerHTML = qrs.map(qr => `
             <div class="about-qr-card">
-                <img src="${qr.image}" alt="${escapeHtml(qr.label || 'باركود')}" onclick="previewQrImage('${qr.image.replace(/'/g, "\\'")}', '${escapeHtml(qr.label || 'باركود').replace(/'/g, "\\'")}')">
+                <img src="${qr.image}" alt="${escapeHtml(qr.label || 'باركود')}" onclick="previewQrImage('${qr.image.replace(/'/g, "\'")}', '${escapeHtml(qr.label || 'باركود').replace(/'/g, "\'")}')">
                 <div class="about-qr-label">${escapeHtml(qr.label || 'باركود')}</div>
             </div>
         `).join('');
@@ -1204,10 +1421,73 @@ function renderAboutExtras() {
 
 function applySettingsToUI() {
     const s = appData.settings || {};
+    document.title = getUiText('pageDocTitle');
     document.getElementById('siteTitleDisplay').textContent = s.siteName || 'سوقنا';
     document.getElementById('footerSiteName').textContent = s.siteName || 'سوقنا';
     document.getElementById('aboutTextDisplay').textContent = s.aboutText || '';
     document.getElementById('visitorCountDisplay').textContent = (s.visitors || 1240).toLocaleString();
+
+    const logoBadge = document.getElementById('siteLogoBadge');
+    if (logoBadge) {
+        if (s.siteLogoImage && s.siteLogoImage.trim() !== '') {
+            logoBadge.innerHTML = `<img src="${s.siteLogoImage.trim()}" alt="شعار">`;
+        } else {
+            logoBadge.textContent = getUiText('logoIcon');
+        }
+    }
+
+    const heroBannerEl = document.getElementById('heroBannerImgDisplay');
+    if (heroBannerEl) {
+        if (s.heroBannerImage && s.heroBannerImage.trim() !== '') {
+            heroBannerEl.src = s.heroBannerImage.trim();
+            heroBannerEl.style.display = 'block';
+        } else {
+            heroBannerEl.style.display = 'none';
+        }
+    }
+
+    document.getElementById('btnAddAdHeader').textContent = getUiText('btnAddAdHeader');
+    document.getElementById('btnPaymentHeader').textContent = getUiText('btnPaymentHeader');
+    document.getElementById('btnAboutHeader').textContent = getUiText('btnAboutHeader');
+    document.getElementById('heroTitleDisplay').textContent = getUiText('heroTitle');
+    document.getElementById('heroSubtitleDisplay').textContent = getUiText('heroSubtitle');
+    document.getElementById('searchInput').placeholder = getUiText('searchPlaceholder');
+
+    const cityFilter = document.getElementById('cityFilter');
+    if (cityFilter && cityFilter.options.length > 0) {
+        cityFilter.options[0].textContent = getUiText('cityFilterAll');
+    }
+    const statusFilter = document.getElementById('statusFilter');
+    if (statusFilter && statusFilter.options.length >= 3) {
+        statusFilter.options[0].textContent = getUiText('statusFilterAll');
+        statusFilter.options[1].textContent = getUiText('statusFilterAvailable');
+        statusFilter.options[2].textContent = getUiText('statusFilterSold');
+    }
+
+    document.getElementById('categoriesSectionTitle').textContent = getUiText('categoriesSectionTitle');
+    document.getElementById('tabAds').textContent = getUiText('tabAdsLabel');
+    document.getElementById('tabApps').textContent = getUiText('tabAppsLabel');
+    document.getElementById('tabGames').textContent = getUiText('tabGamesLabel');
+    document.getElementById('tabVideos').textContent = getUiText('tabVideosLabel');
+    document.getElementById('backPageBtn').textContent = getUiText('backBtnLabel');
+
+    document.getElementById('commentsSectionTitle').textContent = getUiText('commentsSectionTitle');
+    document.getElementById('commentsSectionSubtitle').textContent = getUiText('commentsSectionSubtitle');
+    document.getElementById('commentName').placeholder = getUiText('commentNamePlaceholder');
+    document.getElementById('commentText').placeholder = getUiText('commentTextPlaceholder');
+    document.getElementById('btnSubmitComment').textContent = getUiText('btnSubmitComment');
+
+    document.getElementById('aboutSectionTitle').textContent = getUiText('aboutSectionTitle');
+    document.getElementById('aboutLinksBoxTitle').textContent = getUiText('aboutLinksBoxTitle');
+    document.getElementById('footerRightsPrefix').textContent = getUiText('footerRightsPrefix');
+    document.getElementById('footerYearText').textContent = getUiText('footerYearText');
+    document.getElementById('visitorLabelText').textContent = getUiText('visitorLabelText');
+
+    document.getElementById('addAdModalTitle').textContent = getUiText('addAdModalTitle');
+    document.getElementById('btnSubmitAd').textContent = getUiText('btnSubmitAd');
+    document.getElementById('paymentModalTitle').textContent = getUiText('paymentModalTitle');
+
+    renderPromoBanners();
     renderAboutExtras();
 
     const banner = document.getElementById('topBanner');
@@ -1249,6 +1529,7 @@ function renderItems() {
     const search = document.getElementById('searchInput').value.toLowerCase();
     const city = document.getElementById('cityFilter').value;
     const status = document.getElementById('statusFilter').value;
+    const defaultImg = (appData.settings && appData.settings.defaultItemImage || '').trim();
 
     let filtered = appData.items.filter(item => {
         if (!item.approved) return false;
@@ -1270,7 +1551,7 @@ function renderItems() {
     filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 48px 20px; color:#64748b; background:#fff; border-radius:20px; border:1px solid var(--border); font-weight:700;">لا توجد عناصر مطابقة في هذا القسم حالياً.</div>`;
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 48px 20px; color:#64748b; background:#fff; border-radius:20px; border:1px solid var(--border); font-weight:700;">${escapeHtml(getUiText('emptyItemsMessage'))}</div>`;
         updatePageToolbar();
         return;
     }
@@ -1280,9 +1561,10 @@ function renderItems() {
         const itemType = getItemType(item);
         const images = getItemImages(item);
         const videoSrc = getItemVideo(item);
+        const ytId = getYouTubeId(videoSrc);
         const mediaCountBadge = images.length > 1
             ? `<span class="media-count-badge">🖼️ ${images.length} صور${videoSrc ? ' + 🎬' : ''}</span>`
-            : (videoSrc ? `<span class="media-count-badge">🎬 فيديو قصير</span>` : '');
+            : (videoSrc ? `<span class="media-count-badge">🎬 فيديو</span>` : '');
 
         const emptyPlaceholder = itemType === 'app'
             ? '📱 برنامج / تطبيق'
@@ -1292,30 +1574,40 @@ function renderItems() {
                     ? '🎬 فيديو'
                     : '🛒 عرض سوقنا';
 
-        const imgHtml = images.length > 0
-            ? `<img src="${images[0]}" loading="lazy" alt="${escapeHtml(item.title)}">${mediaCountBadge}`
-            : (videoSrc
-                ? `<video src="${escapeHtml(videoSrc)}" muted playsinline preload="metadata"></video>${mediaCountBadge}`
-                : `<span style="font-size:1.1rem;">${emptyPlaceholder}</span>`);
+        let imgHtml = defaultImg
+            ? `<img src="${escapeHtml(defaultImg)}" loading="lazy" alt="${escapeHtml(item.title)}">`
+            : `<span style="font-size:1.1rem;">${emptyPlaceholder}</span>`;
+
+        if (images.length > 0) {
+            imgHtml = `<img src="${images[0]}" loading="lazy" alt="${escapeHtml(item.title)}">${mediaCountBadge}`;
+        } else if (videoSrc) {
+            if (ytId) {
+                imgHtml = `<img src="https://img.youtube.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg" loading="lazy" alt="${escapeHtml(item.title)}">${mediaCountBadge}`;
+            } else if (videoSrc.startsWith('data:video/') || videoSrc.startsWith('blob:') || /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(videoSrc)) {
+                imgHtml = `<video src="${escapeHtml(videoSrc)}" muted playsinline preload="metadata"></video>${mediaCountBadge}`;
+            } else if (!defaultImg) {
+                imgHtml = `<span style="font-size:1.05rem;">🎬 اضغط لمشاهدة الفيديو</span>${mediaCountBadge}`;
+            }
+        }
 
         const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
         const actionBtn = itemType === 'app'
-            ? `<a href="${escapeHtml(item.phone)}" target="_blank" rel="noopener" class="btn btn-primary">⬇️ تحميل البرنامج</a>`
+            ? `<a href="${escapeHtml(item.phone)}" target="_blank" rel="noopener" class="btn btn-primary">${escapeHtml(getUiText('btnDownloadAppText'))}</a>`
             : itemType === 'game'
-                ? `<a href="${escapeHtml(item.phone)}" target="_blank" rel="noopener" class="btn btn-primary">🎮 تحميل اللعبة</a>`
+                ? `<a href="${escapeHtml(item.phone)}" target="_blank" rel="noopener" class="btn btn-primary">${escapeHtml(getUiText('btnDownloadGameText'))}</a>`
                 : itemType === 'video'
-                    ? `<a href="${escapeHtml(item.phone)}" target="_blank" rel="noopener" class="btn btn-primary">▶️ مشاهدة الفيديو</a>`
-                    : `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك في سوقنا: ' + item.title)}" target="_blank" class="btn btn-success">💬 واتساب</a>`;
+                    ? `<button type="button" class="btn btn-primary" onclick="showItemDetails(${item.id})">${escapeHtml(getUiText('btnWatchVideoText'))}</button>`
+                    : `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك في سوقنا: ' + item.title)}" target="_blank" class="btn btn-success">${escapeHtml(getUiText('btnWhatsappText'))}</a>`;
 
         return `
         <div class="card ${item.pinned ? 'pinned' : ''}">
             <div class="card-img-wrap" onclick="showItemDetails(${item.id})">
-                <span class="badge-status ${isSold ? 'status-sold' : 'status-available'}">${isSold ? '❌ مباع' : '✅ متاح'}</span>
-                ${item.pinned ? '<span class="badge-pin">⭐ مميز</span>' : ''}
+                <span class="badge-status ${isSold ? 'status-sold' : 'status-available'}">${escapeHtml(isSold ? getUiText('badgeSoldText') : getUiText('badgeAvailableText'))}</span>
+                ${item.pinned ? `<span class="badge-pin">${escapeHtml(getUiText('badgePinnedText'))}</span>` : ''}
                 ${imgHtml}
             </div>
             <div class="card-body">
-                ${item.isAdmin ? '<span class="badge-admin">⭐ إدارة سوقنا</span>' : ''}
+                ${item.isAdmin ? `<span class="badge-admin">${escapeHtml(getUiText('badgeAdminText'))}</span>` : ''}
                 <div class="card-meta">
                     <span>📂 ${escapeHtml(item.category)}</span>
                     <span>📍 ${escapeHtml(item.city)}</span>
@@ -1324,8 +1616,8 @@ function renderItems() {
                 <div class="card-price">${escapeHtml(item.price)}</div>
                 <div class="card-desc">${escapeHtml(item.desc || '')}</div>
                 <div class="card-footer">
-                    ${isSold ? '<button class="btn btn-danger" disabled>تم البيع</button>' : actionBtn}
-                    <button class="btn" style="background:#f1f5f9; color:#0f172a; max-width:48px;" onclick="shareItem('${item.title.replace(/'/g, "\\'")}', '${item.price.replace(/'/g, "\\'")}')" title="مشاركة">🔗</button>
+                    ${isSold ? `<button class="btn btn-danger" disabled>${escapeHtml(getUiText('btnSoldOutText'))}</button>` : actionBtn}
+                    <button class="btn" style="background:#f1f5f9; color:#0f172a; max-width:48px;" onclick="shareItem('${item.title.replace(/'/g, "\'")}', '${item.price.replace(/'/g, "\'")}')" title="مشاركة">🔗</button>
                 </div>
             </div>
         </div>`;
@@ -1361,7 +1653,7 @@ function showItemDetails(id) {
     if (images.length > 0) {
         const thumbsHtml = images.length > 1
             ? `<div class="detail-thumbs">${images.map((src, i) => `
-                <button type="button" class="detail-thumb-btn ${i === 0 ? 'active' : ''}" onclick="selectDetailPhoto(${i}, '${escapeHtml(item.title).replace(/'/g, "\\'")}')">
+                <button type="button" class="detail-thumb-btn ${i === 0 ? 'active' : ''}" onclick="selectDetailPhoto(${i}, '${escapeHtml(item.title).replace(/'/g, "\'")}')">
                     <img src="${src}" alt="صورة ${i + 1}">
                 </button>
             `).join('')}</div>`
@@ -1375,11 +1667,14 @@ function showItemDetails(id) {
     }
 
     if (videoSrc) {
-        mediaHtml += `
-            <div class="detail-video-box" style="margin-bottom:16px;">
-                <video src="${escapeHtml(videoSrc)}" controls muted playsinline preload="metadata"></video>
-            </div>
-        `;
+        const playerHtml = renderVideoPlayerHtml(videoSrc, item.title);
+        if (playerHtml) {
+            mediaHtml += `
+                <div class="detail-video-box" style="margin-bottom:16px;">
+                    ${playerHtml}
+                </div>
+            `;
+        }
     }
 
     const contact = itemType === 'ad'
@@ -1395,10 +1690,7 @@ function showItemDetails(id) {
 }
 
 function shareItem(title, price) {
-    const text = `شاهد هذا العرض على منصة سوقنا:
-${title}
-السعر: ${price}
-${window.location.href}`;
+    const text = `شاهد هذا العرض على منصة سوقنا:\n${title}\nالسعر: ${price}\n${window.location.href}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 
@@ -1424,6 +1716,12 @@ function compressImage(file) {
     });
 }
 
+function parseImageUrlsInput(raw) {
+    return String(raw || '')
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(s => /^https?:\/\//i.test(s));
+}
 
 function readVideoAsDataUrl(file, maxBytes = 6 * 1024 * 1024) {
     return new Promise((resolve, reject) => {
@@ -1440,14 +1738,16 @@ function readVideoAsDataUrl(file, maxBytes = 6 * 1024 * 1024) {
 
 async function previewAdMedia() {
     const imgFiles = Array.from((document.getElementById('adImageFile')?.files) || []);
+    const imgUrlList = parseImageUrlsInput(document.getElementById('adImageUrls')?.value || '');
     const imgPreview = document.getElementById('adImagesPreview');
     if (imgPreview) {
-        if (!imgFiles.length) {
+        const compressed = await Promise.all(imgFiles.slice(0, 10).map(f => compressImage(f)));
+        const allPreviews = [...compressed.filter(Boolean), ...imgUrlList].slice(0, 10);
+        if (!allPreviews.length) {
             imgPreview.innerHTML = '';
         } else {
-            const urls = await Promise.all(imgFiles.slice(0, 6).map(f => compressImage(f)));
-            imgPreview.innerHTML = urls.filter(Boolean).map((u, idx) =>
-                `<img src="${u}" alt="معاينة ${idx + 1}" style="width:66px; height:54px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;">`
+            imgPreview.innerHTML = allPreviews.map((u, idx) =>
+                `<img src="${escapeHtml(u)}" alt="معاينة ${idx + 1}" style="width:66px; height:54px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;">`
             ).join('');
         }
     }
@@ -1464,7 +1764,10 @@ async function previewAdMedia() {
                 vidPreview.innerHTML = `<video src="${objUrl}" controls muted style="width:100%; max-height:170px; border-radius:10px; background:#0f172a;"></video>`;
             }
         } else if (vidUrl) {
-            vidPreview.innerHTML = `<div style="font-size:0.82rem; color:#2563eb; font-weight:700;">🎬 رابط الفيديو: ${escapeHtml(vidUrl)}</div>`;
+            const embedUrl = getEmbedUrl(vidUrl);
+            vidPreview.innerHTML = embedUrl
+                ? `<iframe src="${escapeHtml(embedUrl)}" style="width:100%; min-height:190px; border:0; border-radius:10px;" allowfullscreen></iframe>`
+                : `<div style="font-size:0.82rem; color:#2563eb; font-weight:700;">🎬 رابط الفيديو: ${escapeHtml(vidUrl)}</div>`;
         } else {
             vidPreview.innerHTML = '';
         }
@@ -1475,7 +1778,7 @@ function resetAdNotice() {
     const notice = document.getElementById('adStatusNotice');
     if (!notice) return;
     notice.classList.remove('sent');
-    notice.textContent = '⏳ أرسل طلبك للتحقق من المنشور من قِبل الإدارة، وشكراً لصبرك.';
+    notice.textContent = getUiText('adNoticePending');
 }
 
 function openAddAdModal() {
@@ -1490,7 +1793,8 @@ async function submitAd() {
     const city = document.getElementById('adCity').value;
     const phone = document.getElementById('adPhone').value.trim();
     const desc = document.getElementById('adDesc').value.trim();
-    const imageFiles = Array.from((document.getElementById('adImageFile')?.files) || []).slice(0, 6);
+    const imageFiles = Array.from((document.getElementById('adImageFile')?.files) || []).slice(0, 10);
+    const imageUrls = parseImageUrlsInput(document.getElementById('adImageUrls')?.value || '');
     const videoFile = document.getElementById('adVideoFile')?.files?.[0];
     const videoUrlInput = (document.getElementById('adVideoUrl')?.value || '').trim();
 
@@ -1512,7 +1816,8 @@ async function submitAd() {
     }
 
     const compressedImages = (await Promise.all(imageFiles.map(f => compressImage(f)))).filter(Boolean);
-    const primaryImage = compressedImages[0] || '';
+    const allImages = [...compressedImages, ...imageUrls].slice(0, 12);
+    const primaryImage = allImages[0] || '';
     const autoApprove = !(appData.settings && appData.settings.requireApproval);
 
     appData.items.push({
@@ -1520,7 +1825,7 @@ async function submitAd() {
         type: 'ad',
         title, price, category, city, phone, desc,
         image: primaryImage,
-        images: compressedImages,
+        images: allImages,
         video: videoData,
         status: 'available',
         approved: autoApprove,
@@ -1533,9 +1838,7 @@ async function submitAd() {
     const notice = document.getElementById('adStatusNotice');
     if (notice) {
         notice.classList.add('sent');
-        notice.textContent = autoApprove
-            ? '✅ تم نشر إعلانك بنجاح، وشكراً لصبرك!'
-            : '✅ تم الإرسال بانتظار مراجعة الإدارة، وشكراً لصبرك!';
+        notice.textContent = autoApprove ? getUiText('adSuccessAuto') : getUiText('adSuccessReview');
     }
 
     renderCategoriesGrid();
@@ -1569,7 +1872,7 @@ function submitComment() {
 function renderComments() {
     const list = document.getElementById('commentsList');
     if (appData.comments.length === 0) {
-        list.innerHTML = '<p style="color:#64748b; font-size:0.9rem;">لا توجد تعليقات بعد. كن أول من يكتب استفساره!</p>';
+        list.innerHTML = `<p style="color:#64748b; font-size:0.9rem;">${escapeHtml(getUiText('emptyCommentsMessage'))}</p>`;
         return;
     }
     list.innerHTML = appData.comments.map(c => `
@@ -1590,13 +1893,29 @@ function scrollToSection(id) { document.getElementById(id).scrollIntoView({ beha
 
 initLiveSync();
 
-(function initFreeBrowserNotifications() {
+(function initAutomaticBrowserNotifications() {
     if (!('Notification' in window)) return;
     const seenKey = 'souqna_seen_notif_ids';
     let seenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));
 
     if (Notification.permission === 'default') {
-        Notification.requestPermission();
+        try {
+            Notification.requestPermission().catch(() => {});
+        } catch (e) {}
+    }
+
+    function triggerNotification(title, body, itemId) {
+        if (Notification.permission !== 'granted') return;
+        try {
+            const n = new Notification(title, { body });
+            n.onclick = () => {
+                window.focus();
+                if (typeof itemId === 'number' && typeof showItemDetails === 'function') {
+                    showItemDetails(itemId);
+                }
+                n.close();
+            };
+        } catch (e) {}
     }
 
     function notifyNewApprovedItems() {
@@ -1610,16 +1929,11 @@ initLiveSync();
         const fresh = approved.filter(i => !seenIds.has(i.id));
         fresh.forEach(item => {
             seenIds.add(item.id);
-            if (Notification.permission === 'granted') {
-                const n = new Notification(`جديد في سوقنا: ${item.title || ''}`, {
-                    body: `${item.category || ''} | ${item.price || ''}`
-                });
-                n.onclick = () => {
-                    window.focus();
-                    if (typeof showItemDetails === 'function') showItemDetails(item.id);
-                    n.close();
-                };
-            }
+            triggerNotification(
+                `جديد في سوقنا: ${item.title || ''}`,
+                `${item.category || ''} | ${item.price || ''}`,
+                item.id
+            );
         });
         if (fresh.length > 0) {
             localStorage.setItem(seenKey, JSON.stringify(Array.from(seenIds).slice(-200)));
@@ -1627,43 +1941,15 @@ initLiveSync();
     }
 
     window.requestSouqnaNotifPermission = async function () {
-        if (!('Notification' in window)) {
-            alert('المتصفح أو التطبيق لا يدعم إشعارات الويب.');
-            return;
+        if (!('Notification' in window)) return 'unsupported';
+        if (Notification.permission === 'default') {
+            return await Notification.requestPermission().catch(() => Notification.permission);
         }
-        if (Notification.permission === 'denied') {
-            alert('الإشعارات محظورة من إعدادات المتصفح أو التطبيق. يرجى السماح بها من الإعدادات.');
-            return;
-        }
-        const perm = await Notification.requestPermission();
-        updateNotifBtnLabel();
-        if (perm === 'granted') {
-            if (typeof appData !== 'undefined' && Array.isArray(appData.items)) {
-                appData.items.filter(i => i && i.approved).forEach(i => seenIds.add(i.id));
-                localStorage.setItem(seenKey, JSON.stringify(Array.from(seenIds).slice(-200)));
-            }
-            new Notification('سوقنا', { body: 'تم تفعيل الإشعارات بنجاح!' });
-        }
+        return Notification.permission;
     };
 
-    function updateNotifBtnLabel() {
-        const btn = document.getElementById('notifStatusBtn');
-        if (!btn || !('Notification' in window)) return;
-        if (Notification.permission === 'granted') {
-            btn.textContent = '🔔 الإشعارات مفعّلة';
-        } else if (Notification.permission === 'denied') {
-            btn.textContent = '🔕 الإشعارات محظورة';
-        } else {
-            btn.textContent = '🔔 تفعيل الإشعارات';
-        }
-    }
-
-    updateNotifBtnLabel();
     setTimeout(notifyNewApprovedItems, 1500);
-    setInterval(() => {
-        updateNotifBtnLabel();
-        notifyNewApprovedItems();
-    }, 4000);
+    setInterval(notifyNewApprovedItems, 4000);
 })();
 
 if ('serviceWorker' in navigator) {
