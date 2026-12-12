@@ -11,248 +11,208 @@
     <style>
         :root {
             --primary: #0f172a;
-            --sidebar: #111827;
+            --primary-light: #1e293b;
             --accent: #2563eb;
             --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
             --gold: #f59e0b;
             --success: #10b981;
             --danger: #ef4444;
             --bg: #f1f5f9;
             --card: #ffffff;
             --text: #0f172a;
-            --muted: #64748b;
+            --text-muted: #64748b;
             --border: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; }
 
-        .login-screen {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 5%;
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .login-card {
-            background: #fff;
-            width: 100%;
-            max-width: 420px;
-            border-radius: 24px;
-            padding: 36px 28px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            text-align: center;
-        }
-        .login-icon {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 16px;
-            border-radius: 20px;
-            background: linear-gradient(135deg, #2563eb, #38bdf8);
-            color: #fff;
-            font-size: 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
-        }
-        .login-card h1 { font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; }
-        .login-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
-
-        .dashboard-layout {
-            display: none;
-            min-height: 100vh;
-        }
-        .sidebar {
-            width: 270px;
-            background: var(--sidebar);
-            color: #fff;
-            padding: 24px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            position: fixed;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
             top: 0;
-            right: 0;
-            bottom: 0;
             z-index: 100;
-            overflow-y: auto;
-        }
-        .sidebar-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 12px 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            margin-bottom: 10px;
-        }
-        .sidebar-brand span { font-size: 1.35rem; font-weight: 900; }
-        .nav-item {
-            padding: 12px 14px;
-            border-radius: 12px;
-            color: #cbd5e1;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: 0.2s;
-            border: none;
-            background: transparent;
-            width: 100%;
-            text-align: right;
-        }
-        .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
-        .nav-item.active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
-        .nav-badge {
-            background: rgba(255,255,255,0.18);
-            padding: 2px 9px;
-            border-radius: 20px;
-            font-size: 0.78rem;
+            box-shadow: var(--shadow-md);
         }
 
-        .main-content {
-            margin-right: 270px;
-            padding: 24px 32px;
-        }
-        @media (max-width: 900px) {
-            .sidebar {
-                position: static;
-                width: 100%;
-                flex-direction: row;
-                flex-wrap: wrap;
-                padding: 14px;
-            }
-            .sidebar-brand { width: 100%; padding-bottom: 10px; }
-            .nav-item { width: auto; flex: 1; min-width: 135px; justify-content: center; gap: 6px; }
-            .main-content { margin-right: 0; padding: 18px; }
-        }
-
-        .topbar {
-            background: #fff;
-            padding: 16px 22px;
-            border-radius: 18px;
-            border: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 26px;
-        }
-        .stat-card {
-            background: #fff;
-            border-radius: 18px;
-            padding: 20px;
-            border: 1px solid var(--border);
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-        .stat-card.highlight {
-            background: linear-gradient(135deg, #0f172a, #1e40af);
-            color: #fff;
-            border: none;
-        }
-        .stat-card strong { display: block; font-size: 1.9rem; font-weight: 900; line-height: 1.2; }
-        .stat-card span { font-size: 0.9rem; opacity: 0.85; font-weight: 700; }
-
-        .panel { display: none; }
-        .panel.active { display: block; }
-
-        .card-box {
-            background: #fff;
-            border-radius: 20px;
-            padding: 24px;
-            border: 1px solid var(--border);
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-            margin-bottom: 20px;
-        }
-        .card-box h3 { font-size: 1.2rem; font-weight: 900; margin-bottom: 16px; color: var(--primary); }
-
-        .list-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding: 14px 16px;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            margin-bottom: 12px;
-            background: #f8fafc;
-        }
-
-        .cat-thumb {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: #fff;
-            border: 1px solid var(--border);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-        .cat-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-        @media (max-width: 700px) {
-            .form-grid-2 { grid-template-columns: 1fr; }
-        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px 5% 60px; }
 
         .btn {
             padding: 10px 16px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             cursor: pointer;
             font-weight: 700;
             font-size: 0.88rem;
+            transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
             text-decoration: none;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-gold { background: var(--gold); color: #0f172a; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: white; }
+
+        .login-box {
+            max-width: 420px;
+            margin: 65px auto;
+            background: #fff;
+            padding: 32px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            text-align: center;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+        .stat-num { font-size: 1.65rem; font-weight: 900; color: var(--accent); }
+        .stat-lbl { font-size: 0.84rem; color: var(--text-muted); font-weight: 700; }
+
+        .admin-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #fff;
+            padding: 12px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-sm);
+        }
+        .admin-nav-btn {
+            padding: 9px 15px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border);
+            background: #f8fafc;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 0.86rem;
+            cursor: pointer;
             transition: 0.2s;
         }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-gold { background: var(--gold); color: #0f172a; }
-        .btn-light { background: #e2e8f0; color: #0f172a; }
-        .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+        .admin-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .admin-nav-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
 
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; }
-        select, input[type="text"], input[type="number"], input[type="password"], input[type="url"], textarea {
+        .panel-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 22px;
+            display: none;
+        }
+        .panel-card.active { display: block; }
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        input[type="text"], input[type="url"], input[type="password"], input[type="number"], select, textarea {
+            width: 100%;
             padding: 11px 14px;
             border: 1.5px solid var(--border);
-            border-radius: 12px;
-            font-size: 0.95rem;
+            border-radius: 11px;
+            font-size: 0.92rem;
             outline: none;
             background: #fff;
-            width: 100%;
+            color: var(--text);
         }
-        select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+        }
+        .item-row-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+        .item-thumb {
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .toggle-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
 
         .sub-box {
             background: #f8fafc;
@@ -265,33 +225,43 @@
             font-weight: 900;
             font-size: 1rem;
             color: var(--primary);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
-        .qr-admin-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+
+        .media-preview-grid {
+            display: flex;
             gap: 10px;
-            margin-top: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
         }
-        .qr-admin-card {
-            background: #fff;
+        .media-preview-item {
+            position: relative;
+            width: 82px;
+            height: 68px;
+            border-radius: 10px;
+            overflow: hidden;
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px;
-            text-align: center;
+            background: #fff;
         }
-        .qr-admin-card img {
+        .media-preview-item img {
             width: 100%;
-            height: 110px;
-            object-fit: contain;
-            border-radius: 8px;
-            background: #f1f5f9;
+            height: 100%;
+            object-fit: cover;
         }
-        .qr-admin-card .qr-title {
-            font-size: 0.82rem;
-            font-weight: 800;
-            margin: 6px 0;
-            word-break: break-word;
+        .media-remove-btn {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: rgba(239, 68, 68, 0.92);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1;
         }
 
         .modal {
@@ -309,347 +279,104 @@
         .modal-content {
             background: #fff;
             width: 100%;
-            max-width: 680px;
+            max-width: 650px;
             border-radius: 22px;
-            padding: 26px;
+            padding: 24px;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
         }
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
         }
-        .close-btn {
-            background: #f1f5f9;
-            border: none;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            font-size: 1.3rem;
-            cursor: pointer;
-            color: #475569;
-        }
-        .preview-thumbs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-        .preview-thumb-item {
-            position: relative;
-            width: 72px;
-            height: 58px;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-        }
-        .preview-thumb-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 22px;
+            background: var(--primary);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-md);
+            z-index: 2000;
+            display: none;
         }
     </style>
 </head>
 <body>
 
-<div id="loginScreen" class="login-screen">
-    <div class="login-card">
-        <div class="login-icon">🔐</div>
-        <h1>لوحة تحكم الإدارة</h1>
-        <p>أدخل كلمة مرور المدير للتحكم الكامل في منصة سوقنا</p>
-        <div class="form-group" style="text-align:right;">
-            <input type="password" id="adminPassInput" placeholder="كلمة المرور..." onkeypress="if(event.key==='Enter') loginAdmin()">
+<header>
+    <div style="font-size:1.3rem; font-weight:900; display:flex; align-items:center; gap:10px;">
+        <span>⚙️</span>
+        <span>لوحة تحكم الإدارة - سوقنا</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="./index.html" target="_blank" class="btn btn-outline">🌐 معاينة الموقع</a>
+        <button id="logoutBtn" class="btn btn-danger" style="display:none;" onclick="logoutAdmin()">🚪 خروج</button>
+    </div>
+</header>
+
+<div id="loginSection" class="container">
+    <div class="login-box">
+        <div style="font-size:2.6rem; margin-bottom:10px;">🔐</div>
+        <h2 style="font-weight:900; margin-bottom:6px;">دخول الإدارة</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:18px;">أدخل كلمة مرور الإدارة للوصول إلى جميع أدوات التحكم</p>
+        <div class="form-group">
+            <input type="password" id="adminPassInput" placeholder="كلمة المرور..." onkeydown="if(event.key==='Enter') loginAdmin()">
         </div>
-        <button class="btn btn-primary" style="width:100%; padding:13px; font-size:1rem;" onclick="loginAdmin()">دخول إلى لوحة الإدارة</button>
-        <div style="margin-top:16px;">
-            <a href="index.html" style="color:var(--accent); font-weight:700; text-decoration:none; font-size:0.9rem;">↩ العودة إلى صفحة الزوار</a>
-        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">دخول لوحة التحكم</button>
     </div>
 </div>
 
-<div id="dashboardLayout" class="dashboard-layout">
-    <aside class="sidebar">
-        <div class="sidebar-brand">
-            <div style="width:38px;height:38px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;">⚙️</div>
-            <span>إدارة سوقنا</span>
+<div id="adminDashboard" class="container" style="display:none;">
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-num" id="statTotalItems">0</div>
+            <div class="stat-lbl">إجمالي المنشورات</div>
         </div>
-        <button class="nav-item active" onclick="switchPanel('overview', this)">📊 نظرة عامة</button>
-        <button class="nav-item" onclick="switchPanel('pending', this)">⏳ الطلبات المعلقة <span class="nav-badge" id="badgePending">0</span></button>
-        <button class="nav-item" onclick="switchPanel('published', this)">📢 المنشورات <span class="nav-badge" id="badgePublished">0</span></button>
-        <button class="nav-item" onclick="switchPanel('directPost', this)">✍️ نشر مباشر</button>
-        <button class="nav-item" onclick="switchPanel('categories', this)">📂 الأقسام <span class="nav-badge" id="badgeCats">0</span></button>
-        <button class="nav-item" onclick="switchPanel('comments', this)">💬 التعليقات <span class="nav-badge" id="badgeComments">0</span></button>
-        <button class="nav-item" onclick="switchPanel('settings', this)">🛠️ إعدادات الموقع</button>
-        <div style="margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; gap:8px;">
-            <a href="index.html" class="btn btn-light" style="width:100%;">🌐 معاينة صفحة الزوار</a>
-            <button class="btn btn-danger" style="width:100%;" onclick="logoutAdmin()">🚪 تسجيل خروج</button>
+        <div class="stat-card">
+            <div class="stat-num" id="statPendingItems" style="color:#f59e0b;">0</div>
+            <div class="stat-lbl">بانتظار الموافقة</div>
         </div>
-    </aside>
-
-    <main class="main-content">
-        <div class="topbar">
-            <div>
-                <h2 style="font-weight:900; font-size:1.3rem;">مرحباً بك في لوحة التحكم الشاملة</h2>
-                <span id="cloudStatusAdmin" style="font-size:0.85rem; color:var(--muted); font-weight:700;">⏳ جاري المزامنة...</span>
-            </div>
-            <button class="btn btn-primary" onclick="loadFromCloud()">🔄 تحديث البيانات من السحابة</button>
+        <div class="stat-card">
+            <div class="stat-num" id="statCategories">0</div>
+            <div class="stat-lbl">الأقسام</div>
         </div>
-
-        <div id="panel-overview" class="panel active">
-            <div class="stats-grid" id="statsGrid"></div>
-            <div class="card-box">
-                <h3>⚡ إجراءات سريعة</h3>
-                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                    <button class="btn btn-primary" onclick="switchPanel('directPost', document.querySelectorAll('.nav-item')[3])">+ إضافة إعلان أو برنامج أو لعبة</button>
-                    <button class="btn btn-gold" onclick="switchPanel('categories', document.querySelectorAll('.nav-item')[4])">📂 إدارة الأقسام وصورها</button>
-                    <button class="btn btn-light" onclick="switchPanel('settings', document.querySelectorAll('.nav-item')[6])">💳 تعديل الباركود والزوار والإعدادات</button>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-num" id="statComments">0</div>
+            <div class="stat-lbl">تعليقات الزوار</div>
         </div>
-
-        <div id="panel-pending" class="panel">
-            <div class="card-box">
-                <h3>⏳ إعلانات الزوار بانتظار الموافقة</h3>
-                <div id="pendingList"></div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-num" id="statVisitors" style="color:#10b981;">1,240</div>
+            <div class="stat-lbl">عدد الزوار</div>
         </div>
+    </div>
 
-        <div id="panel-published" class="panel">
-            <div class="card-box">
-                <h3>📢 جميع الإعلانات والبرامج والألعاب والفيديوهات المنشورة</h3>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-                    <button class="btn btn-primary btn-sm" id="filterTypeAll" onclick="setAdminTypeFilter('all')">الكل</button>
-                    <button class="btn btn-light btn-sm" id="filterTypeAd" onclick="setAdminTypeFilter('ad')">📢 إعلانات</button>
-                    <button class="btn btn-light btn-sm" id="filterTypeApp" onclick="setAdminTypeFilter('app')">📱 برامج</button>
-                    <button class="btn btn-light btn-sm" id="filterTypeGame" onclick="setAdminTypeFilter('game')">🎮 ألعاب</button>
-                    <button class="btn btn-light btn-sm" id="filterTypeVideo" onclick="setAdminTypeFilter('video')">🎬 فيديوهات</button>
-                </div>
-                <div id="publishedList"></div>
-            </div>
-        </div>
+    <div class="admin-nav">
+        <button class="admin-nav-btn active" onclick="switchAdminPanel('panelPublish', this)">➕ نشر محتوى جديد</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelManageItems', this)">📋 إدارة المنشورات والطلبات</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelCategories', this)">🗂️ الأقسام وصورها</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelMediaGallery', this)">🖼️ الصور والبانرات</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelUiTexts', this)">✏️ نصوص وعبارات الموقع</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelAboutPay', this)">ℹ️ من نحن والدفع</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelComments', this)">💬 التعليقات</button>
+        <button class="admin-nav-btn" onclick="switchAdminPanel('panelSettings', this)">⚙️ إعدادات عامة</button>
+    </div>
 
-        <div id="panel-directPost" class="panel">
-            <div class="card-box">
-                <h3>✍️ نشر إعلان رسمي أو برنامج أو لعبة أو فيديو مباشرة</h3>
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label>نوع المحتوى</label>
-                        <select id="adminPostType">
-                            <option value="ad">📢 إعلان / عرض بيع</option>
-                            <option value="app">📱 برنامج / تطبيق</option>
-                            <option value="game">🎮 لعبة</option>
-                            <option value="video">🎬 فيديو</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>الحالة</label>
-                        <select id="adminPostStatus">
-                            <option value="available">✅ متاح</option>
-                            <option value="sold">❌ مباع</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label>العنوان *</label>
-                        <input type="text" id="adminPostTitle" placeholder="أدخل العنوان...">
-                    </div>
-                    <div class="form-group">
-                        <label>السعر أو الإصدار *</label>
-                        <input type="text" id="adminPostPrice" placeholder="مثال: 250 دولار / مجاني / v2.0">
-                    </div>
-                </div>
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label>القسم</label>
-                        <select id="adminPostCat"></select>
-                    </div>
-                    <div class="form-group">
-                        <label>المحافظة</label>
-                        <select id="adminPostCity">
-                            <option value="كل المحافظات">كل المحافظات</option>
-                            <option value="حلب">حلب</option>
-                            <option value="دمشق">دمشق</option>
-                            <option value="ريف دمشق">ريف دمشق</option>
-                            <option value="حمص">حمص</option>
-                            <option value="حماة">حماة</option>
-                            <option value="اللاذقية">اللاذقية</option>
-                            <option value="طرطوس">طرطوس</option>
-                            <option value="إدلب">إدلب</option>
-                            <option value="دير الزور">دير الزور</option>
-                            <option value="الحسكة">الحسكة</option>
-                            <option value="الرقة">الرقة</option>
-                            <option value="درعا">درعا</option>
-                            <option value="السويداء">السويداء</option>
-                            <option value="القنيطرة">القنيطرة</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>رقم الواتساب أو رابط التحميل / الفيديو *</label>
-                    <input type="text" id="adminPostLink" placeholder="9639XXXXXXXX أو رابط https://...">
-                </div>
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label>صور المنتج / الغلاف (يمكن اختيار أكثر من صورة)</label>
-                        <input type="file" id="adminPostImgs" accept="image/*" multiple>
-                    </div>
-                    <div class="form-group">
-                        <label>فيديو قصير (اختياري: رابط أو ملف فيديو)</label>
-                        <input type="text" id="adminPostVideoUrl" placeholder="رابط فيديو https://... أو اتركه لرفع ملف" style="margin-bottom:8px;">
-                        <input type="file" id="adminPostVideoFile" accept="video/*">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>الوصف والتفاصيل</label>
-                    <textarea id="adminPostDesc" rows="3"></textarea>
-                </div>
-                <div class="form-group" style="display:flex; align-items:center; gap:10px;">
-                    <input type="checkbox" id="adminPostPinned" checked style="width:18px; height:18px;">
-                    <label style="margin:0;">تثبيت المنشور كمميز في الأعلى</label>
-                </div>
-                <button class="btn btn-success" style="width:100%; padding:13px;" onclick="submitAdminDirectPost()">🚀 نشر الآن بشارة الإدارة</button>
-            </div>
-        </div>
-
-        <div id="panel-categories" class="panel">
-            <div class="card-box">
-                <h3>📂 إدارة أقسام الموقع وتخصيص رموزها وصورها</h3>
-                <div class="form-grid-2" style="margin-bottom:14px;">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>اسم القسم الجديد *</label>
-                        <input type="text" id="newCategoryName" placeholder="مثال: ألعاب، برامج، سيارات...">
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>رمز القسم (إيموجي اختياري)</label>
-                        <input type="text" id="newCategoryIcon" placeholder="مثال: 🎮 أو 💻 أو 🚗">
-                    </div>
-                </div>
-                <div class="form-grid-2" style="margin-bottom:20px; align-items:end;">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>صورة مخصصة للقسم (اختياري)</label>
-                        <input type="file" id="newCategoryImgFile" accept="image/*">
-                    </div>
-                    <div>
-                        <button class="btn btn-primary" style="width:100%;" onclick="addCategory()">+ إضافة القسم</button>
-                    </div>
-                </div>
-                <div id="adminCategoriesList"></div>
-            </div>
-        </div>
-
-        <div id="panel-comments" class="panel">
-            <div class="card-box">
-                <h3>💬 استفسارات وتعليقات الزوار</h3>
-                <div id="adminCommentsList"></div>
-            </div>
-        </div>
-
-        <div id="panel-settings" class="panel">
-            <div class="card-box">
-                <h3>🛠️ إعدادات الموقع والباركود وعدد الزوار</h3>
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label>اسم المنصة</label>
-                        <input type="text" id="setSiteName">
-                    </div>
-                    <div class="form-group">
-                        <label>👁️ عدد الزوار الفعلي (يمكن التعديل أو التصفير)</label>
-                        <div style="display:flex; gap:8px;">
-                            <input type="number" id="setVisitorsCount" min="0">
-                            <button type="button" class="btn btn-light btn-sm" onclick="resetVisitorsCounter()">تصفير</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>الشريط الإعلاني العلوي (اتركه فارغاً لإخفائه)</label>
-                    <input type="text" id="setTopBanner">
-                </div>
-
-                <div class="sub-box">
-                    <div class="sub-box-title">ℹ️ التحكم الكامل في قسم (من نحن)</div>
-                    <div class="form-group">
-                        <label>نص التعريف في قسم (من نحن)</label>
-                        <textarea id="setAboutText" rows="3"></textarea>
-                    </div>
-
-                    <div class="form-grid-2" style="align-items:end; margin-bottom:10px;">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label>🔳 إضافة صورة باركود لقسم (من نحن)</label>
-                            <input type="text" id="newAboutQrLabel" placeholder="اسم الباركود (مثال: شام كاش، سيريتل كاش...)" style="margin-bottom:8px;">
-                            <input type="file" id="newAboutQrFile" accept="image/*">
-                        </div>
-                        <div>
-                            <button type="button" class="btn btn-primary" style="width:100%;" onclick="addAboutQrCode()">+ إضافة باركود</button>
-                        </div>
-                    </div>
-                    <div id="adminAboutQrList" class="qr-admin-grid" style="margin-bottom:18px;"></div>
-
-                    <div class="form-grid-2" style="align-items:end; margin-bottom:10px;">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label>🔗 إضافة رابط شخصي لقسم (من نحن)</label>
-                            <input type="text" id="newAboutLinkLabel" placeholder="اسم الرابط (مثال: واتساب، تيليغرام، فيسبوك...)" style="margin-bottom:8px;">
-                            <input type="url" id="newAboutLinkUrl" placeholder="https://...">
-                        </div>
-                        <div>
-                            <button type="button" class="btn btn-primary" style="width:100%;" onclick="addAboutPersonalLink()">+ إضافة رابط</button>
-                        </div>
-                    </div>
-                    <div id="adminAboutLinksList"></div>
-                </div>
-
-                <div class="sub-box">
-                    <div class="sub-box-title">💳 التحكم في نافذة الدفع والباركود الرئيسي</div>
-                    <div class="form-group">
-                        <label>تعليمات الدفع والتحويل النقدي</label>
-                        <textarea id="setPaymentText" rows="2"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>رابط دفع أو تواصل مباشر</label>
-                        <input type="url" id="setPaymentLink" placeholder="https://...">
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>📷 صورة باركود الدفع الرئيسي (QR Code)</label>
-                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                            <input type="file" id="setQrFile" accept="image/*" style="flex:1;">
-                            <button type="button" id="removeMainQrBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="removeMainPaymentQr()">🗑️ حذف الباركود الحالي</button>
-                        </div>
-                        <div id="mainQrPreviewBox" style="margin-top:10px;"></div>
-                    </div>
-                </div>
-
-                <div class="sub-box">
-                    <div class="sub-box-title">🔐 وضع نشر إعلانات الزوار (بتحقق أو بدون تحقق)</div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-                        <button type="button" id="btnPublishNoVerify" class="btn btn-success btn-sm" onclick="setApprovalMode(false)">🔓 فتح النشر بدون تحقق</button>
-                        <button type="button" id="btnPublishWithVerify" class="btn btn-gold btn-sm" onclick="setApprovalMode(true)">🔒 نشر بتحقق الإدارة</button>
-                    </div>
-                    <div class="form-group" style="display:flex; align-items:center; gap:10px; margin-bottom:0;">
-                        <input type="checkbox" id="setRequireApproval" style="width:20px; height:20px;" onchange="syncApprovalButtons()">
-                        <label style="margin:0;">مراجعة إعلانات الزوار والموافقة عليها قبل النشر</label>
-                    </div>
-                </div>
-                <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="saveSettings()">💾 حفظ كافة الإعدادات</button>
-            </div>
-        </div>
-    </main>
-</div>
-
-<div id="editItemModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>✏️ تعديل المنشور بالكامل</h3>
-            <button class="close-btn" onclick="closeEditItemModal()">×</button>
-        </div>
-        <div class="form-grid-2">
+    <!-- 1. نشر محتوى جديد -->
+    <div id="panelPublish" class="panel-card active">
+        <div class="panel-title">➕ نشر إعلان / برنامج / لعبة / فيديو جديد</div>
+        <div class="form-grid">
             <div class="form-group">
-                <label>نوع المحتوى</label>
-                <select id="editItemType">
+                <label>نوع المنشور *</label>
+                <select id="pubType" onchange="updatePublishPlaceholders()">
                     <option value="ad">📢 إعلان / عرض بيع</option>
                     <option value="app">📱 برنامج / تطبيق</option>
                     <option value="game">🎮 لعبة</option>
@@ -657,31 +384,20 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>الحالة</label>
-                <select id="editItemStatus">
-                    <option value="available">✅ متاح</option>
-                    <option value="sold">❌ مباع</option>
-                </select>
-            </div>
-        </div>
-        <div class="form-grid-2">
-            <div class="form-group">
                 <label>العنوان *</label>
-                <input type="text" id="editItemTitle">
+                <input type="text" id="pubTitle" placeholder="عنوان المنشور...">
             </div>
             <div class="form-group">
                 <label>السعر أو الإصدار *</label>
-                <input type="text" id="editItemPrice">
-            </div>
-        </div>
-        <div class="form-grid-2">
-            <div class="form-group">
-                <label>القسم</label>
-                <select id="editItemCat"></select>
+                <input type="text" id="pubPrice" placeholder="مثال: 150 دولار أو مجاني v2.4">
             </div>
             <div class="form-group">
-                <label>المحافظة</label>
-                <select id="editItemCity">
+                <label>القسم *</label>
+                <select id="pubCategory"></select>
+            </div>
+            <div class="form-group">
+                <label>المحافظة / النطاق</label>
+                <select id="pubCity">
                     <option value="كل المحافظات">كل المحافظات</option>
                     <option value="حلب">حلب</option>
                     <option value="دمشق">دمشق</option>
@@ -699,54 +415,394 @@
                     <option value="القنيطرة">القنيطرة</option>
                 </select>
             </div>
+            <div class="form-group">
+                <label id="pubPhoneLabel">رقم الواتساب أو رابط التحميل / الفيديو *</label>
+                <input type="text" id="pubPhone" placeholder="مثال: 9639XXXXXXXX أو https://...">
+            </div>
         </div>
-        <div class="form-group">
-            <label>رقم الواتساب أو رابط التحميل / الفيديو *</label>
-            <input type="text" id="editItemPhone">
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>صور المنشور (متعدد - ملفات من الجهاز)</label>
+                <input type="file" id="pubImageFiles" accept="image/*" multiple onchange="previewPublishImages()">
+                <input type="text" id="pubImageUrls" placeholder="أو روابط صور مباشرة مفصولة بفاصلة أو سطر جديد..." style="margin-top:8px;" oninput="previewPublishImages()">
+                <div id="pubImagesPreview" class="media-preview-grid"></div>
+            </div>
+            <div class="form-group">
+                <label>فيديو مرفق (ملف فيديو أو رابط يوتيوب / MP4)</label>
+                <input type="file" id="pubVideoFile" accept="video/*">
+                <input type="url" id="pubVideoUrl" placeholder="https://youtube.com/... أو رابط مباشر للفيديو" style="margin-top:8px;">
+            </div>
         </div>
+
         <div class="form-group">
             <label>الوصف والتفاصيل</label>
-            <textarea id="editItemDesc" rows="3"></textarea>
+            <textarea id="pubDesc" rows="3" placeholder="اكتب كافة التفاصيل والمواصفات..."></textarea>
         </div>
-        <div class="form-group">
-            <label>الصور الحالية للمنشور</label>
-            <div id="editItemCurrentImages" class="preview-thumbs"></div>
-            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-                <input type="file" id="editItemAddImgs" accept="image/*" multiple style="flex:1;">
-                <button type="button" class="btn btn-light btn-sm" onclick="clearEditItemImages()">🗑️ مسح كل الصور</button>
+
+        <div class="toggle-box">
+            <label style="font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="pubPinned" style="width:18px; height:18px;">
+                <span>⭐ تثبيت المنشور في أعلى القائمة (مميز)</span>
+            </label>
+            <button class="btn btn-primary" onclick="publishAdminItem()">🚀 نشر الآن</button>
+        </div>
+    </div>
+
+    <!-- 2. إدارة المنشورات والطلبات -->
+    <div id="panelManageItems" class="panel-card">
+        <div class="panel-title">
+            <span>📋 إدارة المنشورات وطلبات الزوار</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="adminFilterStatus" onchange="renderAdminItems()" style="width:auto;">
+                    <option value="all">الكل</option>
+                    <option value="pending">⏳ بانتظار الموافقة</option>
+                    <option value="approved">✅ المنشورة</option>
+                    <option value="pinned">⭐ المثبتة</option>
+                    <option value="sold">❌ المباعة</option>
+                </select>
+                <input type="text" id="adminSearchItems" placeholder="بحث في المنشورات..." oninput="renderAdminItems()" style="width:210px;">
             </div>
         </div>
-        <div class="form-group">
-            <label>فيديو قصير (رابط أو ملف جديد)</label>
-            <input type="text" id="editItemVideoUrl" placeholder="رابط فيديو https://..." style="margin-bottom:8px;">
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <input type="file" id="editItemVideoFile" accept="video/*" style="flex:1;">
-                <button type="button" class="btn btn-light btn-sm" onclick="clearEditItemVideo()">🗑️ إزالة الفيديو</button>
+        <div id="adminItemsList"></div>
+    </div>
+
+    <!-- 3. الأقسام وصورها -->
+    <div id="panelCategories" class="panel-card">
+        <div class="panel-title">🗂️ إدارة الأقسام وأيقوناتها وصورها</div>
+        <div class="sub-box">
+            <div class="sub-box-title">➕ إضافة قسم جديد</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>اسم القسم *</label>
+                    <input type="text" id="newCatName" placeholder="مثال: عقارات ومنازل">
+                </div>
+                <div class="form-group">
+                    <label>أيقونة إيموجي (اختياري)</label>
+                    <input type="text" id="newCatIcon" placeholder="مثال: 🏠">
+                </div>
+                <div class="form-group">
+                    <label>صورة القسم (من الجهاز أو رابط)</label>
+                    <input type="file" id="newCatImageFile" accept="image/*">
+                    <input type="url" id="newCatImageUrl" placeholder="أو رابط صورة القسم https://..." style="margin-top:6px;">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addCategory()">➕ إضافة القسم</button>
+        </div>
+        <div id="adminCategoriesList"></div>
+    </div>
+
+    <!-- 4. الصور والبانرات -->
+    <div id="panelMediaGallery" class="panel-card">
+        <div class="panel-title">🖼️ إدارة الصور والبانرات الإعلانية والشعار</div>
+
+        <div class="form-grid">
+            <div class="sub-box">
+                <div class="sub-box-title">🏷️ شعار الموقع (Logo)</div>
+                <input type="file" id="siteLogoFile" accept="image/*" onchange="uploadSingleSettingImage('siteLogoFile', 'siteLogoImage')">
+                <input type="url" id="siteLogoUrlInput" placeholder="أو رابط الشعار https://..." style="margin-top:8px;">
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn btn-primary" onclick="saveUrlSettingImage('siteLogoUrlInput', 'siteLogoImage')">💾 حفظ الرابط</button>
+                    <button class="btn btn-danger" onclick="clearSettingImage('siteLogoImage')">🗑️ حذف</button>
+                </div>
+                <div id="siteLogoPreview" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="sub-box">
+                <div class="sub-box-title">🌄 صورة غلاف الواجهة الرئيسية (Hero Banner)</div>
+                <input type="file" id="heroBannerFile" accept="image/*" onchange="uploadSingleSettingImage('heroBannerFile', 'heroBannerImage')">
+                <input type="url" id="heroBannerUrlInput" placeholder="أو رابط صورة الغلاف https://..." style="margin-top:8px;">
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn btn-primary" onclick="saveUrlSettingImage('heroBannerUrlInput', 'heroBannerImage')">💾 حفظ الرابط</button>
+                    <button class="btn btn-danger" onclick="clearSettingImage('heroBannerImage')">🗑️ حذف</button>
+                </div>
+                <div id="heroBannerPreview" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="sub-box">
+                <div class="sub-box-title">📦 الصورة الافتراضية للإعلانات بدون صورة</div>
+                <input type="file" id="defaultItemImgFile" accept="image/*" onchange="uploadSingleSettingImage('defaultItemImgFile', 'defaultItemImage')">
+                <input type="url" id="defaultItemImgUrlInput" placeholder="أو رابط الصورة الافتراضية https://..." style="margin-top:8px;">
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="btn btn-primary" onclick="saveUrlSettingImage('defaultItemImgUrlInput', 'defaultItemImage')">💾 حفظ الرابط</button>
+                    <button class="btn btn-danger" onclick="clearSettingImage('defaultItemImage')">🗑️ حذف</button>
+                </div>
+                <div id="defaultItemImgPreview" style="margin-top:10px;"></div>
             </div>
         </div>
-        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:18px;">
-            <label style="display:flex; align-items:center; gap:8px; margin:0; font-weight:700;">
-                <input type="checkbox" id="editItemPinned" style="width:18px; height:18px;"> تثبيت كمميز
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; font-weight:700;">
-                <input type="checkbox" id="editItemApproved" style="width:18px; height:18px;"> منشور ومعتمد للزوار
-            </label>
+
+        <div class="sub-box">
+            <div class="sub-box-title">🎯 بانرات وعروض مصورة في الصفحة الرئيسية (يمكنك إضافة عدة صور)</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>عنوان البانر (اختياري)</label>
+                    <input type="text" id="promoBannerTitle" placeholder="مثال: خصومات الصيف الكبرى">
+                </div>
+                <div class="form-group">
+                    <label>رابط عند الضغط (اختياري)</label>
+                    <input type="url" id="promoBannerLink" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>اختر صورة أو عدة صور للبانر</label>
+                    <input type="file" id="promoBannerFiles" accept="image/*" multiple>
+                    <input type="url" id="promoBannerUrl" placeholder="أو رابط صورة بانر مباشر https://..." style="margin-top:6px;">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addPromoBanners()">➕ إضافة البانر</button>
+            <div id="adminPromoBannersList" style="margin-top:14px;"></div>
         </div>
-        <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="saveEditedItem()">💾 حفظ التعديلات</button>
+    </div>
+
+    <!-- 5. التحكم الكامل بأي كلمة أو عبارة في الموقع -->
+    <div id="panelUiTexts" class="panel-card">
+        <div class="panel-title">
+            <span>✏️ التحكم الكامل بجميع كلمات وعبارات الموقع</span>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-gold" onclick="resetUiTextsToDefault()">🔄 استعادة الافتراضي</button>
+                <button class="btn btn-success" onclick="saveAllUiTexts()">💾 حفظ جميع العبارات</button>
+            </div>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:14px;">عدّل أي كلمة، عنوان، زر، رسالة تنبيه، أو نص ترحيبي ظاهر للزوار في التطبيق وسيتم تحديثه فوراً.</p>
+        <input type="text" id="searchUiTextInput" placeholder="🔍 ابحث عن أي كلمة أو عبارة لتعديلها..." oninput="renderUiTextsEditor()" style="margin-bottom:16px;">
+        <div id="uiTextsEditorContainer" class="form-grid"></div>
+    </div>
+
+    <!-- 6. من نحن والدفع والباركود -->
+    <div id="panelAboutPay" class="panel-card">
+        <div class="panel-title">ℹ️ إدارة قسم (من نحن) والدفع والباركود</div>
+
+        <div class="sub-box">
+            <div class="sub-box-title">📝 نص (من نحن)</div>
+            <div class="form-group">
+                <textarea id="setAboutText" rows="4" placeholder="اكتب نبذة تعريفية عن منصتك..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="saveAboutAndPaymentText()">💾 حفظ النص</button>
+        </div>
+
+        <div class="sub-box">
+            <div class="sub-box-title">📷 صور الباركود في قسم (من نحن)</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>تسمية الباركود</label>
+                    <input type="text" id="aboutQrLabel" placeholder="مثال: واتساب / سيريتل كاش / تيليغرام">
+                </div>
+                <div class="form-group">
+                    <label>صورة الباركود (جهاز أو رابط)</label>
+                    <input type="file" id="aboutQrFile" accept="image/*">
+                    <input type="url" id="aboutQrUrl" placeholder="أو رابط صورة الباركود..." style="margin-top:6px;">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addAboutQr()">➕ إضافة باركود</button>
+            <div id="adminAboutQrList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="sub-box">
+            <div class="sub-box-title">🔗 الروابط الشخصية وحسابات التواصل في (من نحن)</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>اسم الرابط</label>
+                    <input type="text" id="aboutLinkLabel" placeholder="مثال: قناة التليغرام الرسمية">
+                </div>
+                <div class="form-group">
+                    <label>الرابط (URL)</label>
+                    <input type="url" id="aboutLinkUrl" placeholder="https://t.me/...">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addAboutLink()">➕ إضافة الرابط</button>
+            <div id="adminAboutLinksList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="sub-box">
+            <div class="sub-box-title">💳 نافذة الدفع والتحويل والباركود</div>
+            <div class="form-group">
+                <label>نص تعليمات الدفع</label>
+                <textarea id="setPaymentText" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>رابط الدفع أو التواصل المباشر</label>
+                <input type="url" id="setPaymentLink" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>صورة باركود الدفع الرئيسية</label>
+                <input type="file" id="paymentQrFile" accept="image/*" onchange="uploadSingleSettingImage('paymentQrFile', 'qrImage')">
+                <div id="paymentQrPreview" style="margin-top:8px;"></div>
+            </div>
+            <button class="btn btn-success" onclick="saveAboutAndPaymentText()">💾 حفظ إعدادات الدفع</button>
+        </div>
+    </div>
+
+    <!-- 7. التعليقات -->
+    <div id="panelComments" class="panel-card">
+        <div class="panel-title">💬 إدارة استفسارات وتعليقات الزوار</div>
+        <div id="adminCommentsList"></div>
+    </div>
+
+    <!-- 8. إعدادات عامة -->
+    <div id="panelSettings" class="panel-card">
+        <div class="panel-title">⚙️ الإعدادات العامة للمنصة</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>اسم المنصة</label>
+                <input type="text" id="setSiteName">
+            </div>
+            <div class="form-group">
+                <label>الشريط الإعلاني العلوي (اتركه فارغاً لإخفائه)</label>
+                <input type="text" id="setTopBanner">
+            </div>
+            <div class="form-group">
+                <label>عداد الزوار الحالي</label>
+                <input type="number" id="setVisitors">
+            </div>
+        </div>
+
+        <div class="toggle-box">
+            <div>
+                <div style="font-weight:900;">🛡️ مراجعة إعلانات الزوار قبل النشر</div>
+                <div style="font-size:0.84rem; color:var(--text-muted);">عند التفعيل، تبقى إعلانات الزوار معلقة حتى توافق عليها الإدارة</div>
+            </div>
+            <input type="checkbox" id="setRequireApproval" style="width:22px; height:22px; cursor:pointer;">
+        </div>
+
+        <button class="btn btn-success" onclick="saveGeneralSettings()">💾 حفظ الإعدادات العامة</button>
+
+        <div class="sub-box" style="margin-top:22px;">
+            <div class="sub-box-title">🔐 تغيير كلمة مرور الإدارة</div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">لتغيير كلمة المرور، يجب إدخال كلمة المرور الحالية أولاً ثم كتابة كلمة المرور الجديدة وتأكيدها.</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>كلمة المرور القديمة (الحالية) *</label>
+                    <input type="password" id="oldAdminPassInput" placeholder="أدخل كلمة المرور القديمة...">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور الجديدة *</label>
+                    <input type="password" id="newAdminPassInput" placeholder="أدخل كلمة المرور الجديدة...">
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور الجديدة *</label>
+                    <input type="password" id="confirmNewAdminPassInput" placeholder="أعد كتابة كلمة المرور الجديدة...">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="changeAdminPassword()">🔑 تحديث كلمة المرور</button>
+        </div>
     </div>
 </div>
 
+<!-- نافذة تعديل منشور -->
+<div id="editItemModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>✏️ تعديل المنشور وصوره</h3>
+            <button class="btn" style="background:#f1f5f9;" onclick="closeEditModal()">×</button>
+        </div>
+        <input type="hidden" id="editItemId">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>النوع</label>
+                <select id="editItemType">
+                    <option value="ad">📢 إعلان</option>
+                    <option value="app">📱 برنامج</option>
+                    <option value="game">🎮 لعبة</option>
+                    <option value="video">🎬 فيديو</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>العنوان</label>
+                <input type="text" id="editItemTitle">
+            </div>
+            <div class="form-group">
+                <label>السعر / الإصدار</label>
+                <input type="text" id="editItemPrice">
+            </div>
+            <div class="form-group">
+                <label>القسم</label>
+                <select id="editItemCategory"></select>
+            </div>
+            <div class="form-group">
+                <label>المحافظة</label>
+                <input type="text" id="editItemCity">
+            </div>
+            <div class="form-group">
+                <label>الواتساب / الرابط</label>
+                <input type="text" id="editItemPhone">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>الصور الحالية للمنشور (يمكنك حذف أي صورة أو إضافة صور جديدة)</label>
+            <div id="editExistingImagesList" class="media-preview-grid"></div>
+            <input type="file" id="editAddImageFiles" accept="image/*" multiple style="margin-top:8px;">
+            <input type="text" id="editAddImageUrls" placeholder="أو أضف روابط صور جديدة مفصولة بفاصلة..." style="margin-top:6px;">
+        </div>
+        <div class="form-group">
+            <label>رابط أو ملف الفيديو</label>
+            <input type="text" id="editItemVideoUrl" placeholder="رابط يوتيوب أو فيديو مباشر...">
+            <input type="file" id="editItemVideoFile" accept="video/*" style="margin-top:6px;">
+        </div>
+        <div class="form-group">
+            <label>الوصف</label>
+            <textarea id="editItemDesc" rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveEditedItem()">💾 حفظ التعديلات</button>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast"></div>
+
 <script>
+const ADMIN_PASS = 'ibrahim1961';
 const SUPABASE_URL = 'https://eujqtddlaxmqjidfssmm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_C7cZD8JKU4XrC46v32HFmQ_F_iHfKu8';
-const ADMIN_PASSWORD = 'ibrahim1961';
-
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let adminTypeFilter = 'all';
-let editingItemId = null;
-let editingImagesDraft = [];
-let editingVideoDraft = '';
+const UI_TEXT_DEFINITIONS = [
+    { key: 'pageDocTitle', label: 'عنوان تبويب المتصفح', defaultVal: 'سوقنا - منصة الإعلانات والعروض والبرامج والألعاب' },
+    { key: 'logoIcon', label: 'أيقونة الشعار النصية (عند عدم وجود صورة)', defaultVal: '🛒' },
+    { key: 'btnAddAdHeader', label: 'زر إضافة إعلان (الشريط العلوي)', defaultVal: '+ أضف إعلانك' },
+    { key: 'btnPaymentHeader', label: 'زر الدفع والباركود (الشريط العلوي)', defaultVal: '💳 الدفع والباركود' },
+    { key: 'btnAboutHeader', label: 'زر من نحن (الشريط العلوي)', defaultVal: 'ℹ️ من نحن' },
+    { key: 'heroTitle', label: 'العنوان الرئيسي في الواجهة', defaultVal: 'منصة سوقنا للإعلانات والعروض والبرامج والألعاب' },
+    { key: 'heroSubtitle', label: 'الوصف الفرعي تحت العنوان الرئيسي', defaultVal: 'تصفح آلاف العروض والمنتجات والبرامج والألعاب في جميع المحافظات السورية وتواصل مع البائعين مباشرة' },
+    { key: 'searchPlaceholder', label: 'نص مربع البحث', defaultVal: '🔍 ابحث عن سيارة، عقار، موبايل، برنامج، لعبة...' },
+    { key: 'cityFilterAll', label: 'خيار كل المحافظات في الفلتر', defaultVal: '📍 كل المحافظات والمناطق' },
+    { key: 'statusFilterAll', label: 'خيار كل الحالات في الفلتر', defaultVal: '📋 كل الحالات (متاح ومباع)' },
+    { key: 'statusFilterAvailable', label: 'خيار متاح للبيع في الفلتر', defaultVal: '✅ متاح للبيع' },
+    { key: 'statusFilterSold', label: 'خيار مباع في الفلتر', defaultVal: '❌ مباع' },
+    { key: 'categoriesSectionTitle', label: 'عنوان صندوق الأقسام', defaultVal: '🗂️ تصفح حسب نوع المنتج (الأقسام)' },
+    { key: 'allCategoriesCardTitle', label: 'اسم بطاقة كل الأقسام', defaultVal: 'كل الأقسام' },
+    { key: 'tabAdsLabel', label: 'تبويب الإعلانات والعروض', defaultVal: '📢 الإعلانات والعروض' },
+    { key: 'tabAppsLabel', label: 'تبويب البرامج', defaultVal: '📱 البرامج' },
+    { key: 'tabGamesLabel', label: 'تبويب الألعاب', defaultVal: '🎮 الألعاب' },
+    { key: 'tabVideosLabel', label: 'تبويب الفيديوهات', defaultVal: '🎬 الفيديوهات' },
+    { key: 'latestAdsTitle', label: 'عنوان قائمة الإعلانات الافتراضي', defaultVal: '🛒 أحدث الإعلانات والعروض' },
+    { key: 'defaultPageHint', label: 'النص التوضيحي تحت عنوان القائمة', defaultVal: 'اضغط على أي قسم بالأعلى لعرض جميع عناصره' },
+    { key: 'backBtnLabel', label: 'نص زر الرجوع للخلف', defaultVal: '↩ رجوع للخلف' },
+    { key: 'emptyItemsMessage', label: 'رسالة عدم وجود عناصر', defaultVal: 'لا توجد عناصر مطابقة في هذا القسم حالياً.' },
+    { key: 'badgeAvailableText', label: 'شارة حالة متاح على البطاقة', defaultVal: '✅ متاح' },
+    { key: 'badgeSoldText', label: 'شارة حالة مباع على البطاقة', defaultVal: '❌ مباع' },
+    { key: 'badgePinnedText', label: 'شارة المنشور المثبت', defaultVal: '⭐ مميز' },
+    { key: 'badgeAdminText', label: 'شارة منشور الإدارة', defaultVal: '⭐ إدارة سوقنا' },
+    { key: 'btnWhatsappText', label: 'نص زر واتساب على البطاقة', defaultVal: '💬 واتساب' },
+    { key: 'btnDownloadAppText', label: 'نص زر تحميل البرنامج', defaultVal: '⬇️ تحميل البرنامج' },
+    { key: 'btnDownloadGameText', label: 'نص زر تحميل اللعبة', defaultVal: '🎮 تحميل اللعبة' },
+    { key: 'btnWatchVideoText', label: 'نص زر مشاهدة الفيديو', defaultVal: '▶️ مشاهدة الفيديو' },
+    { key: 'btnSoldOutText', label: 'نص زر تم البيع', defaultVal: 'تم البيع' },
+    { key: 'commentsSectionTitle', label: 'عنوان قسم التعليقات', defaultVal: '💬 استفسارات وتعليقات الزوار للإدارة' },
+    { key: 'commentsSectionSubtitle', label: 'وصف قسم التعليقات', defaultVal: 'هل تبحث عن منتج معين أو لديك استفسار للإدارة؟ اترك رسالتك هنا وسنرد عليك بأقرب وقت.' },
+    { key: 'commentNamePlaceholder', label: 'نص حقل اسم المعلق', defaultVal: 'اسمك الكريم *' },
+    { key: 'commentTextPlaceholder', label: 'نص حقل كتابة التعليق', defaultVal: 'اكتب استفسارك أو طلبك للإدارة هنا... *' },
+    { key: 'btnSubmitComment', label: 'نص زر إرسال التعليق', defaultVal: '📨 إرسال التعليق' },
+    { key: 'emptyCommentsMessage', label: 'رسالة عدم وجود تعليقات', defaultVal: 'لا توجد تعليقات بعد. كن أول من يكتب استفساره!' },
+    { key: 'aboutSectionTitle', label: 'عنوان قسم من نحن', defaultVal: 'ℹ️ من نحن' },
+    { key: 'aboutLinksBoxTitle', label: 'عنوان صندوق الروابط في من نحن', defaultVal: '🔗 الروابط الشخصية وحسابات التواصل' },
+    { key: 'footerRightsPrefix', label: 'نص حقوق النشر في التذييل', defaultVal: 'جميع الحقوق محفوظة ©' },
+    { key: 'footerYearText', label: 'سنة الحقوق في التذييل', defaultVal: '2026' },
+    { key: 'visitorLabelText', label: 'عبارة عداد الزوار', defaultVal: 'عدد زوار المنصة:' },
+    { key: 'addAdModalTitle', label: 'عنوان نافذة إضافة إعلان', defaultVal: '📢 نشر إعلان جديد' },
+    { key: 'adNoticePending', label: 'تنبيه قبل إرسال الإعلان', defaultVal: '⏳ أرسل طلبك للتحقق من المنشور من قِبل الإدارة، وشكراً لصبرك.' },
+    { key: 'adSuccessAuto', label: 'رسالة نجاح النشر المباشر', defaultVal: '✅ تم نشر إعلانك بنجاح، وشكراً لصبرك!' },
+    { key: 'adSuccessReview', label: 'رسالة نجاح الإرسال للمراجعة', defaultVal: '✅ تم الإرسال بانتظار مراجعة الإدارة، وشكراً لصبرك!' },
+    { key: 'btnSubmitAd', label: 'نص زر إرسال الإعلان', defaultVal: '🚀 إرسال الإعلان الآن' },
+    { key: 'paymentModalTitle', label: 'عنوان نافذة الدفع والباركود', defaultVal: '💳 طرق الدفع والتحويل والتواصل المباشر' }
+];
 
 let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
     settings: {
@@ -756,8 +812,13 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
         paymentText: 'للتحويل عبر سيريتل كاش أو MTN كاش أو مسح الباركود المباشر:',
         paymentLink: '',
         qrImage: '',
+        siteLogoImage: '',
+        heroBannerImage: '',
+        defaultItemImage: '',
+        promoBanners: [],
         aboutQrCodes: [],
         aboutPersonalLinks: [],
+        uiTexts: {},
         requireApproval: true,
         visitors: 1240,
         visitorIds: []
@@ -777,73 +838,156 @@ let appData = JSON.parse(localStorage.getItem('souqna_data')) || {
     comments: []
 };
 
+let editingImagesBuffer = [];
+
+function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
 function normalizeCategoryEntry(cat) {
-    if (typeof cat === 'string') {
-        return { name: cat, icon: '', image: '' };
-    }
+    if (typeof cat === 'string') return { name: cat, icon: '', image: '', type: '' };
     if (cat && typeof cat === 'object') {
         return {
             name: String(cat.name || cat.title || ''),
             icon: String(cat.icon || ''),
-            image: String(cat.image || cat.img || '')
+            image: String(cat.image || cat.img || ''),
+            type: String(cat.type || '')
         };
     }
-    return { name: '', icon: '', image: '' };
+    return { name: '', icon: '', image: '', type: '' };
 }
 
 function getNormalizedCategories() {
-    return (appData.categories || [])
-        .map(normalizeCategoryEntry)
-        .filter(c => c.name.trim() !== '');
+    return (appData.categories || []).map(normalizeCategoryEntry).filter(c => c.name.trim() !== '');
 }
 
-function getDefaultCategoryIcon(catName, customIcon = '') {
-    if (customIcon && customIcon.trim()) return customIcon.trim();
-    if (catName.includes('عقار') || catName.includes('منازل')) return '🏠';
-    if (catName.includes('سيار') || catName.includes('مركب')) return '🚗';
-    if (catName.includes('موبايل') || catName.includes('إلكترون')) return '📱';
-    if (catName.includes('أثاث') || catName.includes('مفروش')) return '🛋️';
-    if (catName.includes('كهربائ')) return '🔌';
-    if (catName.includes('طاقة') || catName.includes('بطار')) return '☀️';
-    if (catName.includes('ملابس') || catName.includes('أزياء')) return '👕';
-    if (catName.includes('عدد') || catName.includes('معدات')) return '🛠️';
-    if (catName.includes('ألعاب')) return '🎮';
-    if (catName.includes('برامج')) return '💻';
-    return '📦';
+async function saveData(toastText = '✅ تم الحفظ والمزامنة مع الموقع بنجاح') {
+    localStorage.setItem('souqna_data', JSON.stringify(appData));
+    try {
+        await supabaseClient.from('souqna_store').upsert({ id: 1, payload: appData });
+    } catch (e) {}
+    refreshDashboardUI();
+    if (toastText) showToast(toastText);
 }
 
-function getTypeLabel(type) {
-    if (type === 'app') return '📱 برنامج';
-    if (type === 'game') return '🎮 لعبة';
-    if (type === 'video') return '🎬 فيديو';
-    return '📢 إعلان';
+async function loadFromCloud() {
+    try {
+        const { data } = await supabaseClient.from('souqna_store').select('payload').eq('id', 1).single();
+        if (data && data.payload) {
+            appData = data.payload;
+            if (!appData.settings) appData.settings = {};
+            if (!appData.settings.uiTexts) appData.settings.uiTexts = {};
+            if (!Array.isArray(appData.settings.promoBanners)) appData.settings.promoBanners = [];
+            if (!Array.isArray(appData.settings.aboutQrCodes)) appData.settings.aboutQrCodes = [];
+            if (!Array.isArray(appData.settings.aboutPersonalLinks)) appData.settings.aboutPersonalLinks = [];
+            localStorage.setItem('souqna_data', JSON.stringify(appData));
+        }
+    } catch (e) {}
+    refreshDashboardUI();
 }
 
-function getItemImages(item) {
-    const list = [];
-    if (Array.isArray(item.images)) {
-        item.images.forEach(src => {
-            if (typeof src === 'string' && src.trim()) list.push(src.trim());
-        });
+function getCurrentAdminPassword() {
+    if (appData && appData.settings && typeof appData.settings.adminPassword === 'string' && appData.settings.adminPassword.trim() !== '') {
+        return appData.settings.adminPassword.trim();
     }
-    if (typeof item.image === 'string' && item.image.trim() && !list.includes(item.image.trim())) {
-        list.unshift(item.image.trim());
+    const localStored = localStorage.getItem('souqna_admin_pass');
+    if (localStored && localStored.trim() !== '') {
+        return localStored.trim();
     }
-    return list;
+    return ADMIN_PASS;
 }
 
-function getItemVideo(item) {
-    return String(item.video || item.videoUrl || item.video_url || '').trim();
+async function checkCloudPasswordQuietly(typedPass) {
+    try {
+        const { data } = await supabaseClient.from('souqna_store').select('payload').eq('id', 1).single();
+        if (data && data.payload) {
+            const cloudPass = data.payload.settings && data.payload.settings.adminPassword;
+            if (cloudPass && String(cloudPass).trim() !== '') {
+                localStorage.setItem('souqna_admin_pass', String(cloudPass).trim());
+            }
+            if (sessionStorage.getItem('souqna_admin_auth') === '1') {
+                appData = data.payload;
+                localStorage.setItem('souqna_data', JSON.stringify(appData));
+                refreshDashboardUI();
+            } else if (typedPass && cloudPass && typedPass === String(cloudPass).trim()) {
+                appData = data.payload;
+                localStorage.setItem('souqna_data', JSON.stringify(appData));
+                sessionStorage.setItem('souqna_admin_auth', '1');
+                unlockDashboard();
+            }
+        }
+    } catch (e) {}
 }
 
 function loginAdmin() {
-    const pass = document.getElementById('adminPassInput').value;
-    if (pass === ADMIN_PASSWORD) {
-        sessionStorage.setItem('souqna_admin_auth', '1');
-        showDashboard();
-    } else {
-        alert('كلمة المرور غير صحيحة!');
+    const passInput = document.getElementById('adminPassInput');
+    const val = (passInput ? passInput.value : '').trim();
+    if (!val) {
+        alert('❌ يرجى إدخال كلمة المرور');
+        return;
     }
+
+    const localPass = getCurrentAdminPassword();
+    if (val === localPass || val === ADMIN_PASS) {
+        if (val !== localPass) {
+            localStorage.setItem('souqna_admin_pass', val);
+        }
+        sessionStorage.setItem('souqna_admin_auth', '1');
+        unlockDashboard();
+        return;
+    }
+
+    // If local didn't match, check cloud once without freezing UI
+    checkCloudPasswordQuietly(val).then(() => {
+        if (sessionStorage.getItem('souqna_admin_auth') !== '1') {
+            alert('❌ كلمة المرور غير صحيحة');
+        }
+    });
+}
+
+async function changeAdminPassword() {
+    const oldPass = document.getElementById('oldAdminPassInput').value.trim();
+    const newPass = document.getElementById('newAdminPassInput').value.trim();
+    const confirmPass = document.getElementById('confirmNewAdminPassInput').value.trim();
+
+    if (!oldPass || !newPass || !confirmPass) {
+        alert('⚠️ يرجى تعبئة جميع حقول كلمة المرور (القديمة والجديدة وتأكيدها).');
+        return;
+    }
+
+    const currentPass = getCurrentAdminPassword();
+    if (oldPass !== currentPass) {
+        alert('❌ كلمة المرور القديمة غير صحيحة!');
+        return;
+    }
+
+    if (newPass.length < 4) {
+        alert('⚠️ يجب أن تتكون كلمة المرور الجديدة من 4 أحرف أو أرقام على الأقل.');
+        return;
+    }
+
+    if (newPass !== confirmPass) {
+        alert('❌ كلمة المرور الجديدة وتأكيدها غير متطابقتين.');
+        return;
+    }
+
+    if (!appData.settings) appData.settings = {};
+    appData.settings.adminPassword = newPass;
+    localStorage.setItem('souqna_admin_pass', newPass);
+
+    document.getElementById('oldAdminPassInput').value = '';
+    document.getElementById('newAdminPassInput').value = '';
+    document.getElementById('confirmNewAdminPassInput').value = '';
+
+    await saveData('🔑 تم تغيير كلمة مرور الإدارة وحفظها بنجاح!');
 }
 
 function logoutAdmin() {
@@ -851,341 +995,25 @@ function logoutAdmin() {
     location.reload();
 }
 
-function showDashboard() {
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('dashboardLayout').style.display = 'block';
+function unlockDashboard() {
+    const loginEl = document.getElementById('loginSection');
+    const dashEl = document.getElementById('adminDashboard');
+    const logoutEl = document.getElementById('logoutBtn');
+    if (loginEl) loginEl.style.display = 'none';
+    if (dashEl) dashEl.style.display = 'block';
+    if (logoutEl) logoutEl.style.display = 'inline-flex';
+    refreshDashboardUI();
     loadFromCloud();
 }
 
-if (sessionStorage.getItem('souqna_admin_auth') === '1') {
-    showDashboard();
+function switchAdminPanel(panelId, btnEl) {
+    document.querySelectorAll('.panel-card').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
 }
 
-function switchPanel(name, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.getElementById('panel-' + name).classList.add('active');
-    if (btn) btn.classList.add('active');
-}
-
-function setAdminTypeFilter(type) {
-    adminTypeFilter = type;
-    const map = {
-        all: 'filterTypeAll',
-        ad: 'filterTypeAd',
-        app: 'filterTypeApp',
-        game: 'filterTypeGame',
-        video: 'filterTypeVideo'
-    };
-    Object.entries(map).forEach(([key, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = key === type ? 'btn btn-primary btn-sm' : 'btn btn-light btn-sm';
-    });
-    populateFormsAndLists();
-}
-
-function saveLocal() {
-    localStorage.setItem('souqna_data', JSON.stringify(appData));
-    syncToCloud();
-}
-
-async function syncToCloud() {
-    const el = document.getElementById('cloudStatusAdmin');
-    try {
-        const { error } = await supabaseClient.from('souqna_store').upsert({ id: 1, payload: appData });
-        if (error) throw error;
-        el.textContent = '☁️ متزامن بنجاح مع السحابة';
-        el.style.color = '#059669';
-    } catch (e) {
-        el.textContent = '🟡 محفوظ محلياً (تأكد من جدول souqna_store في Supabase)';
-        el.style.color = '#d97706';
-    }
-}
-
-async function loadFromCloud() {
-    const el = document.getElementById('cloudStatusAdmin');
-    try {
-        const { data } = await supabaseClient.from('souqna_store').select('payload').eq('id', 1).single();
-        if (data && data.payload) {
-            appData = data.payload;
-            localStorage.setItem('souqna_data', JSON.stringify(appData));
-        }
-        el.textContent = '☁️ متصل بالسحابة المباشرة';
-        el.style.color = '#059669';
-    } catch (e) {
-        el.textContent = '🟢 وضع العمل المحلي';
-    }
-    populateFormsAndLists();
-}
-
-function renderAboutAdminControls() {
-    if (!appData.settings) appData.settings = {};
-    if (!Array.isArray(appData.settings.aboutQrCodes)) appData.settings.aboutQrCodes = [];
-    if (!Array.isArray(appData.settings.aboutPersonalLinks)) appData.settings.aboutPersonalLinks = [];
-
-    const qrListEl = document.getElementById('adminAboutQrList');
-    if (qrListEl) {
-        if (appData.settings.aboutQrCodes.length === 0) {
-            qrListEl.innerHTML = '<div style="grid-column:1/-1; color:var(--muted); font-size:0.86rem;">لا توجد صور باركودات مضافة لقسم (من نحن) بعد.</div>';
-        } else {
-            qrListEl.innerHTML = appData.settings.aboutQrCodes.map((qr, idx) => `
-                <div class="qr-admin-card">
-                    <img src="${qr.image}" alt="${escapeHtml(qr.label || 'باركود')}">
-                    <div class="qr-title">${escapeHtml(qr.label || 'باركود')}</div>
-                    <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-light btn-sm" onclick="renameAboutQrCode(${idx})">✏️</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAboutQrCode(${idx})">🗑️</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-    }
-
-    const linksListEl = document.getElementById('adminAboutLinksList');
-    if (linksListEl) {
-        if (appData.settings.aboutPersonalLinks.length === 0) {
-            linksListEl.innerHTML = '<div style="color:var(--muted); font-size:0.86rem;">لا توجد روابط شخصية مضافة لقسم (من نحن) بعد.</div>';
-        } else {
-            linksListEl.innerHTML = appData.settings.aboutPersonalLinks.map((lnk, idx) => `
-                <div class="list-item" style="background:#fff; margin-bottom:8px;">
-                    <div>
-                        <strong>🔗 ${escapeHtml(lnk.label || 'رابط')}</strong>
-                        <div style="font-size:0.82rem; color:var(--accent); word-break:break-all;">${escapeHtml(lnk.url)}</div>
-                    </div>
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" class="btn btn-light btn-sm" onclick="editAboutPersonalLink(${idx})">✏️ تعديل</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAboutPersonalLink(${idx})">🗑️ حذف</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-    }
-}
-
-async function addAboutQrCode() {
-    if (!appData.settings) appData.settings = {};
-    if (!Array.isArray(appData.settings.aboutQrCodes)) appData.settings.aboutQrCodes = [];
-
-    const label = document.getElementById('newAboutQrLabel').value.trim();
-    const file = document.getElementById('newAboutQrFile').files[0];
-    if (!file) {
-        alert('يرجى اختيار صورة الباركود أولاً.');
-        return;
-    }
-    const image = await compressImageFile(file, 600, 0.85);
-    appData.settings.aboutQrCodes.push({
-        id: Date.now(),
-        label: label || 'باركود',
-        image
-    });
-    document.getElementById('newAboutQrLabel').value = '';
-    document.getElementById('newAboutQrFile').value = '';
-    saveLocal();
-    renderAboutAdminControls();
-}
-
-function renameAboutQrCode(idx) {
-    const list = appData.settings?.aboutQrCodes || [];
-    if (!list[idx]) return;
-    const next = prompt('أدخل الاسم الجديد للباركود:', list[idx].label || '');
-    if (next === null) return;
-    list[idx].label = next.trim() || 'باركود';
-    saveLocal();
-    renderAboutAdminControls();
-}
-
-function deleteAboutQrCode(idx) {
-    if (!confirm('هل تريد حذف صورة الباركود هذه؟')) return;
-    appData.settings.aboutQrCodes.splice(idx, 1);
-    saveLocal();
-    renderAboutAdminControls();
-}
-
-function addAboutPersonalLink() {
-    if (!appData.settings) appData.settings = {};
-    if (!Array.isArray(appData.settings.aboutPersonalLinks)) appData.settings.aboutPersonalLinks = [];
-
-    const label = document.getElementById('newAboutLinkLabel').value.trim();
-    const url = document.getElementById('newAboutLinkUrl').value.trim();
-    if (!url) {
-        alert('يرجى إدخال الرابط الشخصي أولاً.');
-        return;
-    }
-    appData.settings.aboutPersonalLinks.push({
-        id: Date.now(),
-        label: label || url,
-        url
-    });
-    document.getElementById('newAboutLinkLabel').value = '';
-    document.getElementById('newAboutLinkUrl').value = '';
-    saveLocal();
-    renderAboutAdminControls();
-}
-
-function editAboutPersonalLink(idx) {
-    const list = appData.settings?.aboutPersonalLinks || [];
-    if (!list[idx]) return;
-    const nextLabel = prompt('اسم الرابط:', list[idx].label || '');
-    if (nextLabel === null) return;
-    const nextUrl = prompt('عنوان الرابط (URL):', list[idx].url || '');
-    if (nextUrl === null || !nextUrl.trim()) return;
-    list[idx].label = nextLabel.trim() || nextUrl.trim();
-    list[idx].url = nextUrl.trim();
-    saveLocal();
-    renderAboutAdminControls();
-}
-
-function deleteAboutPersonalLink(idx) {
-    if (!confirm('هل تريد حذف هذا الرابط؟')) return;
-    appData.settings.aboutPersonalLinks.splice(idx, 1);
-    saveLocal();
-    renderAboutAdminControls();
-}
-
-function removeMainPaymentQr() {
-    if (!confirm('هل تريد حذف صورة باركود الدفع الرئيسي؟')) return;
-    appData.settings.qrImage = '';
-    document.getElementById('setQrFile').value = '';
-    saveLocal();
-    populateFormsAndLists();
-}
-
-function populateFormsAndLists() {
-    const s = appData.settings || {};
-    const cats = getNormalizedCategories();
-
-    document.getElementById('setSiteName').value = s.siteName || 'سوقنا';
-    document.getElementById('setVisitorsCount').value = Number(s.visitors || 0);
-    document.getElementById('setTopBanner').value = s.topBanner || '';
-    document.getElementById('setAboutText').value = s.aboutText || '';
-    document.getElementById('setPaymentText').value = s.paymentText || '';
-    document.getElementById('setPaymentLink').value = s.paymentLink || '';
-    document.getElementById('setRequireApproval').checked = !!s.requireApproval;
-    syncApprovalButtons();
-
-    const removeMainQrBtn = document.getElementById('removeMainQrBtn');
-    const mainQrPreviewBox = document.getElementById('mainQrPreviewBox');
-    if (s.qrImage) {
-        removeMainQrBtn.style.display = 'inline-flex';
-        mainQrPreviewBox.innerHTML = `<img src="${s.qrImage}" alt="باركود الدفع" style="max-width:140px; border-radius:10px; border:1px solid var(--border); background:#fff; padding:4px;">`;
-    } else {
-        removeMainQrBtn.style.display = 'none';
-        mainQrPreviewBox.innerHTML = '';
-    }
-
-    renderAboutAdminControls();
-
-    const catOptionsHtml = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-    document.getElementById('adminPostCat').innerHTML = catOptionsHtml;
-    document.getElementById('editItemCat').innerHTML = catOptionsHtml;
-
-    const pending = appData.items.filter(i => !i.approved);
-    const publishedAll = appData.items.filter(i => i.approved);
-    const publishedFiltered = adminTypeFilter === 'all'
-        ? publishedAll
-        : publishedAll.filter(i => (i.type || 'ad') === adminTypeFilter);
-
-    const appsCount = publishedAll.filter(i => i.type === 'app').length;
-    const gamesCount = publishedAll.filter(i => i.type === 'game').length;
-
-    document.getElementById('badgePending').textContent = pending.length;
-    document.getElementById('badgePublished').textContent = publishedAll.length;
-    document.getElementById('badgeCats').textContent = cats.length;
-    document.getElementById('badgeComments').textContent = appData.comments.length;
-
-    document.getElementById('statsGrid').innerHTML = `
-        <div class="stat-card highlight"><strong>${(s.visitors || 0).toLocaleString()}</strong><span>👁️ عدد الزوار الفعلي</span></div>
-        <div class="stat-card"><strong>${publishedAll.length}</strong><span>📢 منشورات معتمدة</span></div>
-        <div class="stat-card"><strong>${appsCount} 📱 / ${gamesCount} 🎮</strong><span>برامج وألعاب معزولة</span></div>
-        <div class="stat-card"><strong>${pending.length}</strong><span>⏳ طلبات معلقة</span></div>
-        <div class="stat-card"><strong>${cats.length}</strong><span>📂 عدد الأقسام</span></div>
-    `;
-
-    document.getElementById('pendingList').innerHTML = pending.length === 0
-        ? '<p style="color:var(--muted);">لا توجد طلبات بانتظار الموافقة حالياً.</p>'
-        : pending.map(i => `
-            <div class="list-item">
-                <div>
-                    <strong>${escapeHtml(i.title)}</strong> — <span style="color:var(--accent);font-weight:800;">${escapeHtml(i.price)}</span>
-                    <div style="font-size:0.85rem; color:var(--muted);">📂 ${escapeHtml(i.category)} | 📍 ${escapeHtml(i.city)} | 📞 ${escapeHtml(i.phone)}</div>
-                    <div style="font-size:0.88rem; margin-top:4px;">${escapeHtml(i.desc || '')}</div>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="btn btn-light btn-sm" onclick="editItem(${i.id})">✏️ تعديل</button>
-                    <button class="btn btn-success btn-sm" onclick="approveItem(${i.id})">✅ موافقة ونشر</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteItem(${i.id})">🗑️ حذف</button>
-                </div>
-            </div>`).join('');
-
-    document.getElementById('publishedList').innerHTML = publishedFiltered.length === 0
-        ? '<p style="color:var(--muted);">لا توجد منشورات مطابقة للتصفية الحالية.</p>'
-        : publishedFiltered.map(i => {
-            const imgsCount = getItemImages(i).length;
-            const hasVideo = !!getItemVideo(i);
-            return `
-            <div class="list-item">
-                <div>
-                    <strong>${escapeHtml(i.title)}</strong> (${escapeHtml(i.price)})
-                    <span style="font-size:0.78rem; padding:2px 8px; border-radius:8px; font-weight:800; background:#e0e7ff; color:#1d4ed8;">${getTypeLabel(i.type || 'ad')}</span>
-                    <span style="font-size:0.78rem; padding:2px 8px; border-radius:8px; font-weight:800; background:${i.status === 'sold' ? '#fee2e2;color:#b91c1c' : '#dcfce7;color:#15803d'};">
-                        ${i.status === 'sold' ? 'مباع' : 'متاح'}
-                    </span>
-                    <div style="font-size:0.82rem; color:var(--muted);">📂 ${escapeHtml(i.category)} | 📍 ${escapeHtml(i.city)} | 🖼️ ${imgsCount} صور ${hasVideo ? '| 🎬 فيديو' : ''}</div>
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="btn btn-light btn-sm" onclick="editItem(${i.id})">✏️ تعديل كامل</button>
-                    <button class="btn btn-primary btn-sm" onclick="toggleSold(${i.id})">${i.status === 'sold' ? '✅ متاح' : '❌ مباع'}</button>
-                    <button class="btn btn-gold btn-sm" onclick="togglePin(${i.id})">${i.pinned ? 'إلغاء التثبيت' : '⭐ تثبيت'}</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteItem(${i.id})">🗑️ حذف</button>
-                </div>
-            </div>`;
-        }).join('');
-
-    document.getElementById('adminCategoriesList').innerHTML = cats.map((cat, idx) => {
-        const visualHtml = cat.image
-            ? `<img src="${cat.image}" alt="${escapeHtml(cat.name)}">`
-            : getDefaultCategoryIcon(cat.name, cat.icon);
-        return `
-        <div class="list-item">
-            <div style="display:flex; align-items:center; gap:12px;">
-                <div class="cat-thumb">${visualHtml}</div>
-                <div>
-                    <strong>${escapeHtml(cat.name)}</strong>
-                    <div style="font-size:0.8rem; color:var(--muted);">${cat.image ? 'صورة مخصصة مفعّلة' : 'رمز: ' + getDefaultCategoryIcon(cat.name, cat.icon)}</div>
-                </div>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-light btn-sm" onclick="renameCategory(${idx})">✏️ الاسم</button>
-                <button class="btn btn-light btn-sm" onclick="editCategoryIcon(${idx})">😀 الرمز</button>
-                <button class="btn btn-primary btn-sm" onclick="changeCategoryImage(${idx})">🖼️ صورة القسم</button>
-                ${cat.image ? `<button class="btn btn-light btn-sm" onclick="removeCategoryImage(${idx})">إزالة الصورة</button>` : ''}
-                <button class="btn btn-danger btn-sm" onclick="deleteCategory(${idx})">🗑️ حذف</button>
-            </div>
-        </div>`;
-    }).join('');
-
-    document.getElementById('adminCommentsList').innerHTML = appData.comments.length === 0
-        ? '<p style="color:var(--muted);">لا توجد تعليقات.</p>'
-        : appData.comments.map(c => `
-            <div class="list-item" style="flex-direction:column; align-items:stretch;">
-                <div style="display:flex; justify-content:space-between;">
-                    <strong>👤 ${escapeHtml(c.name)} <span style="font-weight:400;font-size:0.8rem;color:var(--muted);">(${c.date})</span></strong>
-                    <button class="btn btn-danger btn-sm" onclick="deleteComment(${c.id})">🗑️ حذف</button>
-                </div>
-                <p style="margin:6px 0;">${escapeHtml(c.text)}</p>
-                <div style="display:flex; gap:8px;">
-                    <input type="text" id="replyInput_${c.id}" value="${escapeHtml(c.reply || '')}" placeholder="اكتب رد الإدارة هنا..." style="flex:1;">
-                    <button class="btn btn-primary btn-sm" onclick="replyToComment(${c.id})">💬 حفظ الرد</button>
-                </div>
-            </div>`).join('');
-}
-
-function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-
-function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+function compressImage(file, maxWidth = 900) {
     return new Promise((resolve) => {
         if (!file) return resolve('');
         const reader = new FileReader();
@@ -1194,11 +1022,11 @@ function compressImageFile(file, maxWidth = 800, quality = 0.72) {
             img.onload = () => {
                 const canvas = document.createElement('canvas');
                 const scale = Math.min(1, maxWidth / img.width);
-                canvas.width = Math.max(1, Math.round(img.width * scale));
-                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', quality));
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
             };
             img.src = e.target.result;
         };
@@ -1206,337 +1034,616 @@ function compressImageFile(file, maxWidth = 800, quality = 0.72) {
     });
 }
 
-function readFileAsDataUrl(file) {
-    return new Promise((resolve) => {
+function parseUrls(raw) {
+    return String(raw || '').split(/[\n,]+/).map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+}
+
+function readVideoAsDataUrl(file, maxBytes = 6 * 1024 * 1024) {
+    return new Promise((resolve, reject) => {
         if (!file) return resolve('');
+        if (file.size > maxBytes) {
+            return reject(new Error('حجم الفيديو يتجاوز 6 ميجابايت؛ يفضل وضع رابط فيديو خارجي.'));
+        }
         const reader = new FileReader();
-        reader.onload = (e) => resolve(String(e.target.result || ''));
+        reader.onload = (e) => resolve(e.target.result || '');
+        reader.onerror = () => reject(new Error('تعذر قراءة ملف الفيديو.'));
         reader.readAsDataURL(file);
     });
 }
 
-async function filesToCompressedImages(fileList) {
-    if (!fileList || fileList.length === 0) return [];
-    const results = [];
-    for (const file of Array.from(fileList)) {
-        const b64 = await compressImageFile(file);
-        if (b64) results.push(b64);
+function updatePublishPlaceholders() {
+    const t = document.getElementById('pubType').value;
+    const lbl = document.getElementById('pubPhoneLabel');
+    const inp = document.getElementById('pubPhone');
+    if (t === 'ad') {
+        lbl.textContent = 'رقم الواتساب للتواصل *';
+        inp.placeholder = 'مثال: 9639XXXXXXXX';
+    } else if (t === 'app') {
+        lbl.textContent = 'رابط تحميل البرنامج *';
+        inp.placeholder = 'https://...';
+    } else if (t === 'game') {
+        lbl.textContent = 'رابط تحميل اللعبة *';
+        inp.placeholder = 'https://...';
+    } else {
+        lbl.textContent = 'رابط الفيديو (يوتيوب / مباشر) *';
+        inp.placeholder = 'https://youtube.com/...';
     }
-    return results;
 }
 
-function approveItem(id) {
-    const item = appData.items.find(i => i.id === id);
-    if (item) item.approved = true;
-    saveLocal(); populateFormsAndLists();
+async function previewPublishImages() {
+    const files = Array.from(document.getElementById('pubImageFiles').files || []);
+    const urls = parseUrls(document.getElementById('pubImageUrls').value);
+    const compressed = await Promise.all(files.slice(0, 12).map(f => compressImage(f)));
+    const all = [...compressed.filter(Boolean), ...urls].slice(0, 12);
+    document.getElementById('pubImagesPreview').innerHTML = all.map(src =>
+        `<div class="media-preview-item"><img src="${escapeHtml(src)}"></div>`
+    ).join('');
 }
 
-function toggleSold(id) {
-    const item = appData.items.find(i => i.id === id);
-    if (item) item.status = (item.status === 'sold') ? 'available' : 'sold';
-    saveLocal(); populateFormsAndLists();
-}
-
-function togglePin(id) {
-    const item = appData.items.find(i => i.id === id);
-    if (item) item.pinned = !item.pinned;
-    saveLocal(); populateFormsAndLists();
-}
-
-function renderEditImagesPreview() {
-    const wrap = document.getElementById('editItemCurrentImages');
-    if (!wrap) return;
-    if (!editingImagesDraft.length) {
-        wrap.innerHTML = '<span style="color:var(--muted); font-size:0.85rem;">لا توجد صور مضافة حالياً.</span>';
-        return;
-    }
-    wrap.innerHTML = editingImagesDraft.map((src, idx) => `
-        <div class="preview-thumb-item">
-            <img src="${src}" alt="صورة ${idx + 1}">
-        </div>
-    `).join('');
-}
-
-function clearEditItemImages() {
-    editingImagesDraft = [];
-    document.getElementById('editItemAddImgs').value = '';
-    renderEditImagesPreview();
-}
-
-function clearEditItemVideo() {
-    editingVideoDraft = '';
-    document.getElementById('editItemVideoUrl').value = '';
-    document.getElementById('editItemVideoFile').value = '';
-}
-
-function editItem(id) {
-    const item = appData.items.find(i => i.id === id);
-    if (!item) return;
-    editingItemId = id;
-    editingImagesDraft = getItemImages(item);
-    editingVideoDraft = getItemVideo(item);
-
-    document.getElementById('editItemType').value = item.type || 'ad';
-    document.getElementById('editItemStatus').value = item.status || 'available';
-    document.getElementById('editItemTitle').value = item.title || '';
-    document.getElementById('editItemPrice').value = item.price || '';
-    document.getElementById('editItemCat').value = item.category || '';
-    document.getElementById('editItemCity').value = item.city || 'كل المحافظات';
-    document.getElementById('editItemPhone').value = item.phone || '';
-    document.getElementById('editItemDesc').value = item.desc || '';
-    document.getElementById('editItemVideoUrl').value = editingVideoDraft.startsWith('data:video/') ? '' : editingVideoDraft;
-    document.getElementById('editItemVideoFile').value = '';
-    document.getElementById('editItemAddImgs').value = '';
-    document.getElementById('editItemPinned').checked = !!item.pinned;
-    document.getElementById('editItemApproved').checked = item.approved !== false;
-
-    renderEditImagesPreview();
-    document.getElementById('editItemModal').style.display = 'flex';
-}
-
-function closeEditItemModal() {
-    editingItemId = null;
-    document.getElementById('editItemModal').style.display = 'none';
-}
-
-async function saveEditedItem() {
-    if (editingItemId === null) return;
-    const item = appData.items.find(i => i.id === editingItemId);
-    if (!item) return;
-
-    const newImgs = await filesToCompressedImages(document.getElementById('editItemAddImgs').files);
-    const allImgs = [...editingImagesDraft, ...newImgs];
-
-    const typedVideoUrl = document.getElementById('editItemVideoUrl').value.trim();
-    const videoFile = document.getElementById('editItemVideoFile').files[0];
-    let finalVideo = typedVideoUrl || editingVideoDraft;
-    if (videoFile) {
-        finalVideo = await readFileAsDataUrl(videoFile);
-    }
-
-    item.type = document.getElementById('editItemType').value;
-    item.status = document.getElementById('editItemStatus').value;
-    item.title = document.getElementById('editItemTitle').value.trim() || item.title;
-    item.price = document.getElementById('editItemPrice').value.trim() || item.price;
-    item.category = document.getElementById('editItemCat').value;
-    item.city = document.getElementById('editItemCity').value;
-    item.phone = document.getElementById('editItemPhone').value.trim() || item.phone;
-    item.desc = document.getElementById('editItemDesc').value.trim();
-    item.images = allImgs;
-    item.image = allImgs[0] || '';
-    item.video = finalVideo;
-    item.pinned = document.getElementById('editItemPinned').checked;
-    item.approved = document.getElementById('editItemApproved').checked;
-
-    saveLocal();
-    populateFormsAndLists();
-    closeEditItemModal();
-    alert('تم حفظ تعديلات المنشور بنجاح!');
-}
-
-function deleteItem(id) {
-    if (!confirm('هل أنت متأكد من الحذف نهائياً؟')) return;
-    appData.items = appData.items.filter(i => i.id !== id);
-    saveLocal(); populateFormsAndLists();
-}
-
-async function submitAdminDirectPost() {
-    const type = document.getElementById('adminPostType').value;
-    const status = document.getElementById('adminPostStatus').value;
-    const title = document.getElementById('adminPostTitle').value.trim();
-    const price = document.getElementById('adminPostPrice').value.trim();
-    const category = document.getElementById('adminPostCat').value;
-    const city = document.getElementById('adminPostCity').value;
-    const phone = document.getElementById('adminPostLink').value.trim();
-    const desc = document.getElementById('adminPostDesc').value.trim();
-    const pinned = document.getElementById('adminPostPinned').checked;
-    const imgsFiles = document.getElementById('adminPostImgs').files;
-    const videoUrlInput = document.getElementById('adminPostVideoUrl').value.trim();
-    const videoFile = document.getElementById('adminPostVideoFile').files[0];
+async function publishAdminItem() {
+    const type = document.getElementById('pubType').value;
+    const title = document.getElementById('pubTitle').value.trim();
+    const price = document.getElementById('pubPrice').value.trim();
+    const category = document.getElementById('pubCategory').value;
+    const city = document.getElementById('pubCity').value;
+    const phone = document.getElementById('pubPhone').value.trim();
+    const desc = document.getElementById('pubDesc').value.trim();
+    const pinned = document.getElementById('pubPinned').checked;
+    const files = Array.from(document.getElementById('pubImageFiles').files || []).slice(0, 12);
+    const urls = parseUrls(document.getElementById('pubImageUrls').value);
+    const videoFile = document.getElementById('pubVideoFile').files?.[0];
+    const videoUrl = document.getElementById('pubVideoUrl').value.trim();
 
     if (!title || !price || !phone) {
-        alert('يرجى إدخال العنوان والسعر ورابط التواصل أو التحميل.');
+        alert('يرجى تعبئة الحقول المطلوبة (العنوان، السعر/الإصدار، الواتساب أو الرابط)');
         return;
     }
 
-    const imagesList = await filesToCompressedImages(imgsFiles);
-    let videoSource = videoUrlInput;
-    if (videoFile) {
-        videoSource = await readFileAsDataUrl(videoFile);
+    let videoData = '';
+    try {
+        if (videoFile) videoData = await readVideoAsDataUrl(videoFile);
+        else if (videoUrl) videoData = videoUrl;
+        else if (type === 'video') videoData = phone;
+    } catch (e) {
+        alert(e.message);
+        return;
     }
+
+    const compressed = (await Promise.all(files.map(f => compressImage(f)))).filter(Boolean);
+    const allImages = [...compressed, ...urls].slice(0, 15);
 
     appData.items.unshift({
         id: Date.now(),
-        type, title, price, category, city, phone, desc,
-        image: imagesList[0] || '',
-        images: imagesList,
-        video: videoSource,
-        status,
+        type,
+        title,
+        price,
+        category,
+        city,
+        phone,
+        desc,
+        image: allImages[0] || '',
+        images: allImages,
+        video: videoData,
+        status: 'available',
         approved: true,
         isAdmin: true,
         pinned
     });
 
-    document.getElementById('adminPostTitle').value = '';
-    document.getElementById('adminPostPrice').value = '';
-    document.getElementById('adminPostLink').value = '';
-    document.getElementById('adminPostDesc').value = '';
-    document.getElementById('adminPostImgs').value = '';
-    document.getElementById('adminPostVideoUrl').value = '';
-    document.getElementById('adminPostVideoFile').value = '';
-    saveLocal(); populateFormsAndLists();
-    alert('تم النشر بنجاح بشارة الإدارة!');
+    document.getElementById('pubTitle').value = '';
+    document.getElementById('pubPrice').value = '';
+    document.getElementById('pubPhone').value = '';
+    document.getElementById('pubDesc').value = '';
+    document.getElementById('pubImageFiles').value = '';
+    document.getElementById('pubImageUrls').value = '';
+    document.getElementById('pubVideoFile').value = '';
+    document.getElementById('pubVideoUrl').value = '';
+    document.getElementById('pubImagesPreview').innerHTML = '';
+    document.getElementById('pubPinned').checked = false;
+
+    await saveData('🚀 تم نشر المحتوى بنجاح!');
+}
+
+function renderAdminItems() {
+    const listEl = document.getElementById('adminItemsList');
+    const filter = document.getElementById('adminFilterStatus').value;
+    const q = document.getElementById('adminSearchItems').value.toLowerCase();
+
+    let items = [...appData.items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
+    items = items.filter(it => {
+        if (filter === 'pending' && it.approved) return false;
+        if (filter === 'approved' && !it.approved) return false;
+        if (filter === 'pinned' && !it.pinned) return false;
+        if (filter === 'sold' && it.status !== 'sold') return false;
+        if (q && !it.title.toLowerCase().includes(q) && !(it.category || '').toLowerCase().includes(q)) return false;
+        return true;
+    });
+
+    if (items.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">لا توجد منشورات مطابقة.</div>';
+        return;
+    }
+
+    listEl.innerHTML = items.map(it => {
+        const imgs = Array.isArray(it.images) && it.images.length ? it.images : (it.image ? [it.image] : []);
+        const thumb = imgs[0]
+            ? `<img src="${imgs[0]}" class="item-thumb">`
+            : `<div class="item-thumb">${it.type === 'app' ? '📱' : it.type === 'game' ? '🎮' : it.type === 'video' ? '🎬' : '🛒'}</div>`;
+
+        return `
+        <div class="item-row" style="${!it.approved ? 'border-right:4px solid #f59e0b; background:#fffbeb;' : ''}">
+            <div class="item-row-info">
+                ${thumb}
+                <div>
+                    <div style="font-weight:900; font-size:1rem;">
+                        ${escapeHtml(it.title)}
+                        ${!it.approved ? '<span style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:8px; font-size:0.75rem; margin-right:6px;">⏳ معلق</span>' : ''}
+                        ${it.pinned ? '<span style="background:#fef08a; color:#854d0e; padding:2px 8px; border-radius:8px; font-size:0.75rem; margin-right:6px;">⭐ مثبت</span>' : ''}
+                        ${it.status === 'sold' ? '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:8px; font-size:0.75rem; margin-right:6px;">❌ مباع</span>' : ''}
+                    </div>
+                    <div style="font-size:0.82rem; color:#64748b;">
+                        📂 ${escapeHtml(it.category)} | 💰 ${escapeHtml(it.price)} | 🖼️ ${imgs.length} صور ${it.video ? '| 🎬 فيديو' : ''}
+                    </div>
+                </div>
+            </div>
+            <div class="item-actions">
+                ${!it.approved ? `<button class="btn btn-success" onclick="approveItem(${it.id})">✅ موافقة ونشر</button>` : ''}
+                <button class="btn btn-primary" onclick="openEditItem(${it.id})">✏️ تعديل</button>
+                <button class="btn btn-gold" onclick="togglePinItem(${it.id})">${it.pinned ? 'إلغاء التثبيت' : '⭐ تثبيت'}</button>
+                <button class="btn" style="background:#e2e8f0;" onclick="toggleSoldItem(${it.id})">${it.status === 'sold' ? '✅ إرجاع متاح' : '❌ تم البيع'}</button>
+                <button class="btn btn-danger" onclick="deleteItem(${it.id})">🗑️ حذف</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function approveItem(id) {
+    const it = appData.items.find(x => x.id === id);
+    if (it) { it.approved = true; saveData('✅ تمت الموافقة ونشر الإعلان'); }
+}
+
+function togglePinItem(id) {
+    const it = appData.items.find(x => x.id === id);
+    if (it) { it.pinned = !it.pinned; saveData('⭐ تم تحديث حالة التثبيت'); }
+}
+
+function toggleSoldItem(id) {
+    const it = appData.items.find(x => x.id === id);
+    if (it) { it.status = it.status === 'sold' ? 'available' : 'sold'; saveData('🔄 تم تحديث حالة البيع'); }
+}
+
+function deleteItem(id) {
+    if (!confirm('هل أنت متأكد من حذف هذا المنشور؟')) return;
+    appData.items = appData.items.filter(x => x.id !== id);
+    saveData('🗑️ تم حذف المنشور');
+}
+
+function openEditItem(id) {
+    const it = appData.items.find(x => x.id === id);
+    if (!it) return;
+    document.getElementById('editItemId').value = it.id;
+    document.getElementById('editItemType').value = it.type || 'ad';
+    document.getElementById('editItemTitle').value = it.title || '';
+    document.getElementById('editItemPrice').value = it.price || '';
+    document.getElementById('editItemCity').value = it.city || '';
+    document.getElementById('editItemPhone').value = it.phone || '';
+    document.getElementById('editItemVideoUrl').value = (it.video && !it.video.startsWith('data:')) ? it.video : '';
+    document.getElementById('editItemDesc').value = it.desc || '';
+    document.getElementById('editAddImageFiles').value = '';
+    document.getElementById('editAddImageUrls').value = '';
+    document.getElementById('editItemVideoFile').value = '';
+
+    const cats = getNormalizedCategories();
+    const sel = document.getElementById('editItemCategory');
+    sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+    sel.value = it.category || '';
+
+    editingImagesBuffer = Array.isArray(it.images) && it.images.length ? [...it.images] : (it.image ? [it.image] : []);
+    renderEditingImagesBuffer();
+    document.getElementById('editItemModal').style.display = 'flex';
+}
+
+function renderEditingImagesBuffer() {
+    const box = document.getElementById('editExistingImagesList');
+    if (editingImagesBuffer.length === 0) {
+        box.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">لا توجد صور حالياً</div>';
+        return;
+    }
+    box.innerHTML = editingImagesBuffer.map((src, idx) => `
+        <div class="media-preview-item">
+            <img src="${escapeHtml(src)}">
+            <button type="button" class="media-remove-btn" onclick="removeEditingImage(${idx})">×</button>
+        </div>
+    `).join('');
+}
+
+function removeEditingImage(idx) {
+    editingImagesBuffer.splice(idx, 1);
+    renderEditingImagesBuffer();
+}
+
+function closeEditModal() {
+    document.getElementById('editItemModal').style.display = 'none';
+}
+
+async function saveEditedItem() {
+    const id = Number(document.getElementById('editItemId').value);
+    const it = appData.items.find(x => x.id === id);
+    if (!it) return;
+
+    const newFiles = Array.from(document.getElementById('editAddImageFiles').files || []).slice(0, 10);
+    const newUrls = parseUrls(document.getElementById('editAddImageUrls').value);
+    const compressedNew = (await Promise.all(newFiles.map(f => compressImage(f)))).filter(Boolean);
+    const mergedImages = [...editingImagesBuffer, ...compressedNew, ...newUrls].slice(0, 15);
+
+    const vidFile = document.getElementById('editItemVideoFile').files?.[0];
+    const vidUrl = document.getElementById('editItemVideoUrl').value.trim();
+
+    it.type = document.getElementById('editItemType').value;
+    it.title = document.getElementById('editItemTitle').value.trim();
+    it.price = document.getElementById('editItemPrice').value.trim();
+    it.category = document.getElementById('editItemCategory').value;
+    it.city = document.getElementById('editItemCity').value.trim();
+    it.phone = document.getElementById('editItemPhone').value.trim();
+    it.desc = document.getElementById('editItemDesc').value.trim();
+    it.images = mergedImages;
+    it.image = mergedImages[0] || '';
+
+    if (vidFile) {
+        try {
+            it.video = await readVideoAsDataUrl(vidFile);
+        } catch (e) {
+            alert(e.message);
+            return;
+        }
+    } else if (vidUrl) {
+        it.video = vidUrl;
+    }
+
+    closeEditModal();
+    await saveData('✅ تم حفظ تعديلات المنشور');
 }
 
 async function addCategory() {
-    const name = document.getElementById('newCategoryName').value.trim();
-    const icon = document.getElementById('newCategoryIcon').value.trim();
-    const imgFile = document.getElementById('newCategoryImgFile').files[0];
+    const name = document.getElementById('newCatName').value.trim();
+    const icon = document.getElementById('newCatIcon').value.trim();
+    const file = document.getElementById('newCatImageFile').files?.[0];
+    const url = document.getElementById('newCatImageUrl').value.trim();
 
-    if (!name) return;
-    const cats = getNormalizedCategories();
-    if (cats.some(c => c.name === name)) {
-        alert('هذا القسم موجود مسبقاً.');
-        return;
-    }
-    const image = imgFile ? await compressImageFile(imgFile, 300, 0.75) : '';
-    cats.push({ name, icon, image });
-    appData.categories = cats;
+    if (!name) return alert('يرجى كتابة اسم القسم');
+    let image = '';
+    if (file) image = await compressImage(file, 300);
+    else if (url) image = url;
 
-    document.getElementById('newCategoryName').value = '';
-    document.getElementById('newCategoryIcon').value = '';
-    document.getElementById('newCategoryImgFile').value = '';
-    saveLocal(); populateFormsAndLists();
+    appData.categories.push({ name, icon, image });
+    document.getElementById('newCatName').value = '';
+    document.getElementById('newCatIcon').value = '';
+    document.getElementById('newCatImageFile').value = '';
+    document.getElementById('newCatImageUrl').value = '';
+    await saveData('✅ تم إضافة القسم بنجاح');
+}
+
+async function updateCategoryImage(idx, inputEl) {
+    const file = inputEl.files?.[0];
+    if (!file) return;
+    const img = await compressImage(file, 300);
+    const cat = normalizeCategoryEntry(appData.categories[idx]);
+    cat.image = img;
+    appData.categories[idx] = cat;
+    await saveData('🖼️ تم تحديث صورة القسم');
 }
 
 function renameCategory(idx) {
-    const cats = getNormalizedCategories();
-    const target = cats[idx];
-    if (!target) return;
-    const oldName = target.name;
-    const newName = prompt('أدخل الاسم الجديد للقسم:', oldName);
-    if (newName && newName.trim() !== '' && newName.trim() !== oldName) {
-        const trimmed = newName.trim();
-        target.name = trimmed;
-        appData.categories = cats;
-        appData.items.forEach(item => {
-            if (item.category === oldName) item.category = trimmed;
-        });
-        saveLocal(); populateFormsAndLists();
-    }
-}
-
-function editCategoryIcon(idx) {
-    const cats = getNormalizedCategories();
-    const target = cats[idx];
-    if (!target) return;
-    const currentIcon = getDefaultCategoryIcon(target.name, target.icon);
-    const nextIcon = prompt('أدخل رمز القسم الجديد (إيموجي):', currentIcon);
-    if (nextIcon === null) return;
-    target.icon = nextIcon.trim();
-    appData.categories = cats;
-    saveLocal(); populateFormsAndLists();
-}
-
-function changeCategoryImage(idx) {
-    const cats = getNormalizedCategories();
-    const target = cats[idx];
-    if (!target) return;
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = async () => {
-        const file = input.files[0];
-        if (!file) return;
-        target.image = await compressImageFile(file, 300, 0.75);
-        appData.categories = cats;
-        saveLocal(); populateFormsAndLists();
-    };
-    input.click();
-}
-
-function removeCategoryImage(idx) {
-    const cats = getNormalizedCategories();
-    const target = cats[idx];
-    if (!target) return;
-    target.image = '';
-    appData.categories = cats;
-    saveLocal(); populateFormsAndLists();
+    const cat = normalizeCategoryEntry(appData.categories[idx]);
+    const newName = prompt('أدخل الاسم الجديد للقسم:', cat.name);
+    if (!newName || !newName.trim()) return;
+    const oldName = cat.name;
+    cat.name = newName.trim();
+    appData.categories[idx] = cat;
+    appData.items.forEach(it => { if (it.category === oldName) it.category = cat.name; });
+    saveData('✏️ تم تعديل اسم القسم');
 }
 
 function deleteCategory(idx) {
     if (!confirm('هل تريد حذف هذا القسم؟')) return;
-    const cats = getNormalizedCategories();
-    cats.splice(idx, 1);
-    appData.categories = cats;
-    saveLocal(); populateFormsAndLists();
+    appData.categories.splice(idx, 1);
+    saveData('🗑️ تم حذف القسم');
 }
 
-function replyToComment(id) {
-    const c = appData.comments.find(x => x.id === id);
-    if (c) {
-        c.reply = document.getElementById(`replyInput_${id}`).value.trim();
-        saveLocal(); populateFormsAndLists();
-        alert('تم حفظ رد الإدارة!');
+function renderAdminCategories() {
+    const listEl = document.getElementById('adminCategoriesList');
+    const cats = getNormalizedCategories();
+    listEl.innerHTML = cats.map((c, idx) => `
+        <div class="item-row">
+            <div class="item-row-info">
+                <div class="item-thumb">${c.image ? `<img src="${c.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">` : (c.icon || '📦')}</div>
+                <div>
+                    <div style="font-weight:900;">${escapeHtml(c.name)}</div>
+                    <label style="font-size:0.78rem; color:var(--accent); cursor:pointer; font-weight:700;">
+                        📷 تغيير صورة القسم
+                        <input type="file" accept="image/*" style="display:none;" onchange="updateCategoryImage(${idx}, this)">
+                    </label>
+                </div>
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-primary" onclick="renameCategory(${idx})">✏️ تعديل الاسم</button>
+                <button class="btn btn-danger" onclick="deleteCategory(${idx})">🗑️ حذف</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function uploadSingleSettingImage(fileInputId, settingKey) {
+    const file = document.getElementById(fileInputId)?.files?.[0];
+    if (!file) return;
+    const compressed = await compressImage(file, 1100);
+    if (!appData.settings) appData.settings = {};
+    appData.settings[settingKey] = compressed;
+    await saveData('🖼️ تم رفع وحفظ الصورة بنجاح');
+}
+
+async function saveUrlSettingImage(urlInputId, settingKey) {
+    const val = document.getElementById(urlInputId)?.value.trim();
+    if (!val) return alert('يرجى إدخال رابط الصورة');
+    if (!appData.settings) appData.settings = {};
+    appData.settings[settingKey] = val;
+    await saveData('🖼️ تم حفظ رابط الصورة');
+}
+
+async function clearSettingImage(settingKey) {
+    if (!appData.settings) appData.settings = {};
+    appData.settings[settingKey] = '';
+    await saveData('🗑️ تم إزالة الصورة');
+}
+
+async function addPromoBanners() {
+    const title = document.getElementById('promoBannerTitle').value.trim();
+    const link = document.getElementById('promoBannerLink').value.trim();
+    const files = Array.from(document.getElementById('promoBannerFiles').files || []);
+    const url = document.getElementById('promoBannerUrl').value.trim();
+
+    if (!appData.settings) appData.settings = {};
+    if (!Array.isArray(appData.settings.promoBanners)) appData.settings.promoBanners = [];
+
+    const imgs = [];
+    for (const f of files.slice(0, 8)) {
+        const c = await compressImage(f, 1000);
+        if (c) imgs.push(c);
     }
+    if (url) imgs.push(url);
+
+    if (imgs.length === 0) return alert('يرجى اختيار صورة أو وضع رابط صورة للبانر');
+
+    imgs.forEach(img => {
+        appData.settings.promoBanners.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            title,
+            link,
+            image: img
+        });
+    });
+
+    document.getElementById('promoBannerTitle').value = '';
+    document.getElementById('promoBannerLink').value = '';
+    document.getElementById('promoBannerFiles').value = '';
+    document.getElementById('promoBannerUrl').value = '';
+    await saveData('🎯 تم إضافة البانرات بنجاح');
+}
+
+function deletePromoBanner(idx) {
+    appData.settings.promoBanners.splice(idx, 1);
+    saveData('🗑️ تم حذف البانر');
+}
+
+function renderMediaGalleryAdmin() {
+    const s = appData.settings || {};
+    document.getElementById('siteLogoPreview').innerHTML = s.siteLogoImage ? `<img src="${s.siteLogoImage}" style="height:56px; border-radius:10px; border:1px solid #ddd;">` : '';
+    document.getElementById('heroBannerPreview').innerHTML = s.heroBannerImage ? `<img src="${s.heroBannerImage}" style="max-height:90px; border-radius:10px; border:1px solid #ddd;">` : '';
+    document.getElementById('defaultItemImgPreview').innerHTML = s.defaultItemImage ? `<img src="${s.defaultItemImage}" style="height:64px; border-radius:10px; border:1px solid #ddd;">` : '';
+    document.getElementById('paymentQrPreview').innerHTML = s.qrImage ? `<img src="${s.qrImage}" style="height:80px; border-radius:10px; border:1px solid #ddd;">` : '';
+
+    const banners = Array.isArray(s.promoBanners) ? s.promoBanners : [];
+    document.getElementById('adminPromoBannersList').innerHTML = banners.map((b, idx) => `
+        <div class="item-row">
+            <div class="item-row-info">
+                <img src="${b.image}" class="item-thumb">
+                <div>
+                    <div style="font-weight:800;">${escapeHtml(b.title || 'بانر إعلاني')}</div>
+                    <div style="font-size:0.8rem; color:#64748b;">${escapeHtml(b.link || 'بدون رابط')}</div>
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="deletePromoBanner(${idx})">🗑️ حذف</button>
+        </div>
+    `).join('');
+}
+
+function renderUiTextsEditor() {
+    const container = document.getElementById('uiTextsEditorContainer');
+    const q = (document.getElementById('searchUiTextInput')?.value || '').toLowerCase();
+    const currentTexts = (appData.settings && appData.settings.uiTexts) || {};
+
+    const filtered = UI_TEXT_DEFINITIONS.filter(def =>
+        !q || def.label.toLowerCase().includes(q) || def.defaultVal.toLowerCase().includes(q) || (currentTexts[def.key] || '').toLowerCase().includes(q)
+    );
+
+    container.innerHTML = filtered.map(def => {
+        const val = typeof currentTexts[def.key] === 'string' && currentTexts[def.key] !== '' ? currentTexts[def.key] : def.defaultVal;
+        return `
+        <div class="form-group" style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:0;">
+            <label>${escapeHtml(def.label)}</label>
+            <input type="text" data-ui-key="${def.key}" value="${escapeHtml(val)}">
+        </div>`;
+    }).join('');
+}
+
+async function saveAllUiTexts() {
+    if (!appData.settings) appData.settings = {};
+    if (!appData.settings.uiTexts) appData.settings.uiTexts = {};
+    document.querySelectorAll('[data-ui-key]').forEach(inp => {
+        const k = inp.getAttribute('data-ui-key');
+        appData.settings.uiTexts[k] = inp.value;
+    });
+    await saveData('✅ تم حفظ جميع عبارات وكلمات الموقع!');
+}
+
+async function resetUiTextsToDefault() {
+    if (!confirm('هل تريد استعادة جميع النصوص والعبارات الافتراضية؟')) return;
+    if (!appData.settings) appData.settings = {};
+    appData.settings.uiTexts = {};
+    await saveData('🔄 تم استعادة النصوص الافتراضية');
+}
+
+async function saveAboutAndPaymentText() {
+    if (!appData.settings) appData.settings = {};
+    appData.settings.aboutText = document.getElementById('setAboutText').value;
+    appData.settings.paymentText = document.getElementById('setPaymentText').value;
+    appData.settings.paymentLink = document.getElementById('setPaymentLink').value.trim();
+    await saveData('💾 تم حفظ بيانات (من نحن) والدفع');
+}
+
+async function addAboutQr() {
+    const label = document.getElementById('aboutQrLabel').value.trim();
+    const file = document.getElementById('aboutQrFile').files?.[0];
+    const url = document.getElementById('aboutQrUrl').value.trim();
+    let image = '';
+    if (file) image = await compressImage(file, 600);
+    else if (url) image = url;
+    if (!image) return alert('يرجى اختيار صورة باركود أو إدخال رابطها');
+
+    if (!Array.isArray(appData.settings.aboutQrCodes)) appData.settings.aboutQrCodes = [];
+    appData.settings.aboutQrCodes.push({ id: Date.now(), label: label || 'باركود', image });
+    document.getElementById('aboutQrLabel').value = '';
+    document.getElementById('aboutQrFile').value = '';
+    document.getElementById('aboutQrUrl').value = '';
+    await saveData('📷 تم إضافة الباركود');
+}
+
+function deleteAboutQr(idx) {
+    appData.settings.aboutQrCodes.splice(idx, 1);
+    saveData('🗑️ تم حذف الباركود');
+}
+
+async function addAboutLink() {
+    const label = document.getElementById('aboutLinkLabel').value.trim();
+    const url = document.getElementById('aboutLinkUrl').value.trim();
+    if (!url) return alert('يرجى إدخال الرابط');
+    if (!Array.isArray(appData.settings.aboutPersonalLinks)) appData.settings.aboutPersonalLinks = [];
+    appData.settings.aboutPersonalLinks.push({ id: Date.now(), label: label || url, url });
+    document.getElementById('aboutLinkLabel').value = '';
+    document.getElementById('aboutLinkUrl').value = '';
+    await saveData('🔗 تم إضافة الرابط');
+}
+
+function deleteAboutLink(idx) {
+    appData.settings.aboutPersonalLinks.splice(idx, 1);
+    saveData('🗑️ تم حذف الرابط');
+}
+
+function renderAboutAndPayAdmin() {
+    const s = appData.settings || {};
+    document.getElementById('setAboutText').value = s.aboutText || '';
+    document.getElementById('setPaymentText').value = s.paymentText || '';
+    document.getElementById('setPaymentLink').value = s.paymentLink || '';
+
+    const qrs = Array.isArray(s.aboutQrCodes) ? s.aboutQrCodes : [];
+    document.getElementById('adminAboutQrList').innerHTML = qrs.map((q, idx) => `
+        <div class="item-row">
+            <div class="item-row-info">
+                <img src="${q.image}" class="item-thumb">
+                <strong>${escapeHtml(q.label)}</strong>
+            </div>
+            <button class="btn btn-danger" onclick="deleteAboutQr(${idx})">🗑️ حذف</button>
+        </div>
+    `).join('');
+
+    const links = Array.isArray(s.aboutPersonalLinks) ? s.aboutPersonalLinks : [];
+    document.getElementById('adminAboutLinksList').innerHTML = links.map((l, idx) => `
+        <div class="item-row">
+            <div class="item-row-info">
+                <div>
+                    <strong>${escapeHtml(l.label)}</strong>
+                    <div style="font-size:0.8rem; color:#2563eb;">${escapeHtml(l.url)}</div>
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteAboutLink(${idx})">🗑️ حذف</button>
+        </div>
+    `).join('');
+}
+
+function replyComment(id) {
+    const c = appData.comments.find(x => x.id === id);
+    if (!c) return;
+    const rep = prompt('اكتب رد الإدارة على التعليق:', c.reply || '');
+    if (rep === null) return;
+    c.reply = rep.trim();
+    saveData('💬 تم حفظ رد الإدارة');
 }
 
 function deleteComment(id) {
-    appData.comments = appData.comments.filter(c => c.id !== id);
-    saveLocal(); populateFormsAndLists();
+    if (!confirm('حذف هذا التعليق؟')) return;
+    appData.comments = appData.comments.filter(x => x.id !== id);
+    saveData('🗑️ تم حذف التعليق');
 }
 
-function resetVisitorsCounter() {
-    if (!confirm('هل تريد تصفير عداد الزوار الفعلي؟')) return;
-    document.getElementById('setVisitorsCount').value = 0;
-    appData.settings.visitors = 0;
-    appData.settings.visitorIds = [];
-    saveLocal();
-    populateFormsAndLists();
-}
-
-function syncApprovalButtons() {
-    const req = !!document.getElementById('setRequireApproval')?.checked;
-    const noVerifyBtn = document.getElementById('btnPublishNoVerify');
-    const withVerifyBtn = document.getElementById('btnPublishWithVerify');
-    if (noVerifyBtn) {
-        noVerifyBtn.style.outline = !req ? '3px solid #0f172a' : 'none';
-        noVerifyBtn.style.opacity = !req ? '1' : '0.75';
+function renderAdminComments() {
+    const listEl = document.getElementById('adminCommentsList');
+    if (!appData.comments || appData.comments.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">لا توجد تعليقات حالياً.</div>';
+        return;
     }
-    if (withVerifyBtn) {
-        withVerifyBtn.style.outline = req ? '3px solid #0f172a' : 'none';
-        withVerifyBtn.style.opacity = req ? '1' : '0.75';
-    }
+    listEl.innerHTML = appData.comments.map(c => `
+        <div class="item-row">
+            <div style="flex:1;">
+                <div style="font-weight:900;">👤 ${escapeHtml(c.name)} <span style="font-size:0.78rem; color:#64748b;">(${c.date})</span></div>
+                <div style="margin:6px 0;">${escapeHtml(c.text)}</div>
+                ${c.reply ? `<div style="background:#eff6ff; padding:8px 12px; border-radius:8px; font-size:0.86rem;"><strong>رد الإدارة:</strong> ${escapeHtml(c.reply)}</div>` : ''}
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-primary" onclick="replyComment(${c.id})">💬 رد</button>
+                <button class="btn btn-danger" onclick="deleteComment(${c.id})">🗑️ حذف</button>
+            </div>
+        </div>
+    `).join('');
 }
 
-function setApprovalMode(requireApproval) {
-    const cb = document.getElementById('setRequireApproval');
-    if (cb) cb.checked = !!requireApproval;
+async function saveGeneralSettings() {
     if (!appData.settings) appData.settings = {};
-    appData.settings.requireApproval = !!requireApproval;
-    syncApprovalButtons();
-    saveLocal();
-    alert(requireApproval ? 'تم تفعيل وضع النشر بتحقق الإدارة.' : 'تم فتح النشر المباشر بدون تحقق.');
+    appData.settings.siteName = document.getElementById('setSiteName').value.trim() || 'سوقنا';
+    appData.settings.topBanner = document.getElementById('setTopBanner').value.trim();
+    appData.settings.visitors = Number(document.getElementById('setVisitors').value) || 1240;
+    appData.settings.requireApproval = document.getElementById('setRequireApproval').checked;
+    await saveData('⚙️ تم حفظ الإعدادات العامة');
 }
 
-async function saveSettings() {
-    const visitorsVal = parseInt(document.getElementById('setVisitorsCount').value, 10);
-    appData.settings.siteName = document.getElementById('setSiteName').value.trim() || 'سوقنا';
-    appData.settings.visitors = Number.isNaN(visitorsVal) || visitorsVal < 0 ? 0 : visitorsVal;
-    appData.settings.topBanner = document.getElementById('setTopBanner').value.trim();
-    appData.settings.aboutText = document.getElementById('setAboutText').value.trim();
-    appData.settings.paymentText = document.getElementById('setPaymentText').value.trim();
-    appData.settings.paymentLink = document.getElementById('setPaymentLink').value.trim();
-    appData.settings.requireApproval = document.getElementById('setRequireApproval').checked;
+function refreshDashboardUI() {
+    const s = appData.settings || {};
+    document.getElementById('statTotalItems').textContent = appData.items.length;
+    document.getElementById('statPendingItems').textContent = appData.items.filter(i => !i.approved).length;
+    document.getElementById('statCategories').textContent = getNormalizedCategories().length;
+    document.getElementById('statComments').textContent = (appData.comments || []).length;
+    document.getElementById('statVisitors').textContent = (s.visitors || 1240).toLocaleString();
 
-    const qrFile = document.getElementById('setQrFile').files[0];
-    if (qrFile) {
-        appData.settings.qrImage = await compressImageFile(qrFile, 600, 0.85);
+    const cats = getNormalizedCategories();
+    const pubCat = document.getElementById('pubCategory');
+    if (pubCat) {
+        pubCat.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
     }
 
-    saveLocal();
-    populateFormsAndLists();
-    alert('تم حفظ كافة الإعدادات وتحديث الموقع بنجاح!');
+    document.getElementById('setSiteName').value = s.siteName || 'سوقنا';
+    document.getElementById('setTopBanner').value = s.topBanner || '';
+    document.getElementById('setVisitors').value = s.visitors || 1240;
+    document.getElementById('setRequireApproval').checked = s.requireApproval !== false;
+
+    renderAdminItems();
+    renderAdminCategories();
+    renderMediaGalleryAdmin();
+    renderUiTextsEditor();
+    renderAboutAndPayAdmin();
+    renderAdminComments();
+}
+
+if (sessionStorage.getItem('souqna_admin_auth') === '1') {
+    unlockDashboard();
 }
 </script>
 </body>
